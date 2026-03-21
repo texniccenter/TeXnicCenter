@@ -68,8 +68,8 @@ END_MESSAGE_MAP()
 
 CProfileDialog::CProfileDialog(CWnd* pParent /*=NULL*/)
 		: CPropertyDialog(CProfileDialog::IDD, IDC_TAB_PROFILEPAGES, pParent),
-		m_wndPagePreprocessor(IDD_PROFILE_PPROCESSOR, IDS_PREPROCESSOR, &CProfile::GetPreProcessorArray),
-		m_wndPagePostprocessor(IDD_PROFILE_PPROCESSOR, IDS_POSTPROCESSOR, &CProfile::GetPostProcessorArray),
+		m_wndPagePreprocessor(IDD_PROFILE_PPROCESSOR, IDS_PREPROCESSOR, IDR_POPUP_PLACEHOLDER_MAIN_OPT, &CProfile::GetPreProcessorArray),
+		m_wndPagePostprocessor(IDD_PROFILE_PPROCESSOR, IDS_POSTPROCESSOR, IDR_POPUP_PLACEHOLDER_MAIN_OPT, &CProfile::GetPostProcessorArray),
 		m_wndPagePreview(IDD_PROFILE_PREVIEW, &CProfile::GetPreviewProcessorArray),
 		m_pCurrentProfile(NULL)
 {

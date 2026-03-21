@@ -58,7 +58,8 @@ class CProfilePagePprocessor : public CProfilePage
 {
 // construction/destruction
 public:
-	CProfilePagePprocessor(UINT unIDTemplate, UINT unIDCaption, CPProcessorArray& (CProfile::*GetPProcessorArray)());
+	CProfilePagePprocessor(UINT unIDTemplate, UINT unIDCaption, UINT unIDPHMenu,
+							CPProcessorArray& (CProfile::*GetPProcessorArray)());
 
 // implementation
 protected:

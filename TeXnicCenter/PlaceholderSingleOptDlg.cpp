@@ -166,6 +166,10 @@ BOOL CPlaceholderSingleOptDlg::OnInitDialog()
 	{
 		strDescr.LoadString(STE_CURRENTDOC_DESCRIPTION);
 	}
+	else if (m_strPlaceholderBase == _T("p"))
+	{
+		strDescr.LoadString(STE_PREVIEWFILE_DESCRIPTION);
+	}
 	else ASSERT(false); //Should never happen; Error in Ressource
 
 	m_WhatStatic.SetWindowText(strDescr);
@@ -188,10 +192,9 @@ bool CPlaceholderSingleOptDlg::CorrectPlaceholderBase()
 	if (m_strPlaceholderBase.GetLength() != 1)
 		return false;
 
-	if (
-	    (m_strPlaceholderBase != _T("m"))
+	if ((m_strPlaceholderBase != _T("m"))
 	    && (m_strPlaceholderBase != _T("c"))
-	)
+	    && (m_strPlaceholderBase != _T("p")))
 		return false;
 
 	return true;

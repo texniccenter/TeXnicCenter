@@ -45,7 +45,7 @@ END_MESSAGE_MAP()
 
 
 CProfilePagePreview::CProfilePagePreview(UINT unIDTemplate, CPProcessorArray& (CProfile::*GetPProcessorArray)())
-	: CProfilePagePprocessor(unIDTemplate, 0, GetPProcessorArray)
+	: CProfilePagePprocessor(unIDTemplate, 0, IDR_POPUP_PLACEHOLDER_ALL_OPT, GetPProcessorArray)
 	, m_wndPreviewPh(IDR_POPUP_PLACEHOLDER_MAIN_OPT)
 {
 	//{{AFX_DATA_INIT(CProfilePagePreview)

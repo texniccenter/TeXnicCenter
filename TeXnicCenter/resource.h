@@ -95,6 +95,7 @@
 #define IDR_BIB_SEARCH                  346
 #define IDR_BIB_SEARCH_OPTIONS          348
 #define IDB_WIZARD                      349
+#define IDR_POPUP_PLACEHOLDER_ALL_OPT   350
 #define STE_TOOL_NOCMDLINE              464
 #define IDS_LANGUAGE                    483
 #define IDS_DIALECT                     484
@@ -476,6 +477,7 @@
 #define STE_PARSE_USERCOMMAND_HEADING   1403
 #define STE_PLACEHOLDER_EXAMPLE_PREVIEW 1404
 #define STE_PLACEHOLDER_EXAMPLE_PREVIEW_SHORT 1405
+#define STE_PREVIEWFILE_DESCRIPTION 1406
 #define IDC_EDIT_BIBTEXARGUMENTS        1500
 #define IDC_EDIT_BIBTEXPATH             1501
 #define IDR_LATEXDOCTYPE                1502
@@ -994,6 +996,11 @@
 #define ID_LATEX_FILEBIBTEX             33512
 #define ID_LATEX_FILECOMPILE            33513
 #define ID_LATEX_FILECOMPILEANDVIEW     33514
+#define ID_PH_PPATH   33515
+#define ID_PH_PBASE   33516
+#define ID_PH_PDIR     33517
+#define ID_PH_PREVIEWOPTIONS     33518
+#define ID_PH_PREVIEWDPI     33519
 #define ID_VIEW_FULLSCREEN              33525
 #define ID_LATEX_FILEMAKEINDEX          33553
 #define ID_LATEX_MAKEINDEX              33667

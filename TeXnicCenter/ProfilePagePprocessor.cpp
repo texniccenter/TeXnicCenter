@@ -50,12 +50,12 @@ BEGIN_MESSAGE_MAP(CProfilePagePprocessor, CProfilePage)
 END_MESSAGE_MAP()
 
 
-CProfilePagePprocessor::CProfilePagePprocessor(UINT unIDTemplate, UINT unIDCaption, CPProcessorArray& (CProfile::*GetPProcessorArray)())
+CProfilePagePprocessor::CProfilePagePprocessor(UINT unIDTemplate, UINT unIDCaption, UINT unIDPHMenu, CPProcessorArray& (CProfile::*GetPProcessorArray)())
 		: CProfilePage(unIDTemplate, unIDCaption),
 		m_wndBrowsePprocessor(IDC_EDIT_PPEXE, TRUE, NULL, OFN_FILEMUSTEXIST | OFN_HIDEREADONLY, CString((LPCTSTR)STE_COMPILER_FILTER)),
-		m_wndArgumentsPh(IDR_POPUP_PLACEHOLDER_MAIN_OPT),
-		m_wndInputPh(IDR_POPUP_PLACEHOLDER_MAIN_OPT),
-		m_wndOutputPh(IDR_POPUP_PLACEHOLDER_MAIN_OPT),
+		m_wndArgumentsPh(unIDPHMenu),
+		m_wndInputPh(unIDPHMenu),
+		m_wndOutputPh(unIDPHMenu),
 		m_nSelectedItem(-1),
 		m_pProfile(NULL),
 		m_pGetPProcessorArray(GetPProcessorArray)

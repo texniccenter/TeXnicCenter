@@ -3109,14 +3109,8 @@ BEGIN
     POPUP "IDR_POPUP_PLACEHOLDER_DIR"
     BEGIN
         MENUITEM "Verzeichnispfad der Hauptdatei", ID_PH_MDIR
-        MENUITEM "Verzeichnispfad der Hauptdatei ('/' als Trennzeichen)", ID_PH_MSLASHDIR
-        MENUITEM "Verzeichnispfad der Hauptdatei (8.3-Format)", ID_PH_MSDIR
-        MENUITEM "Verzeichnispfad der Hauptdatei ('/' als Trennzeichen) (8.3-Format)", ID_PH_MSSLASHDIR
-        MENUITEM SEPARATOR
         MENUITEM "Verzeichnispfad des aktiven Dokuments", ID_PH_CDIR
-        MENUITEM "Verzeichnispfad des aktiven Dokuments ('/' als Trennzeichen)", ID_PH_CSLASHDIR
-        MENUITEM "Verzeichnispfad des aktiven Dokuments (8.3-Format)", ID_PH_CSDIR
-        MENUITEM "Verzeichnispfad des aktiven Dokuments ('/' als Trennzeichen) (8.3-Format)", ID_PH_MSSLASHDIR
+        MENUITEM "Verzeichnispfad der Vorschaudatei", ID_PH_PDIR
         MENUITEM SEPARATOR
         MENUITEM "Prozentzeichen ('%')",        ID_PH_PERCENT
     END
@@ -3135,6 +3129,11 @@ BEGIN
         MENUITEM "Kompletter Pfad des aktiven Dokuments ohne Endung", ID_PH_CBASE
         MENUITEM "Verzeichnispfad des aktiven Dokuments", ID_PH_CDIR
         MENUITEM "Aktives Dokument mit weiteren Optionen...", ID_PH_CURRENTOPTIONS_NOOPT
+        MENUITEM SEPARATOR
+        MENUITEM "Kompletter Pfad der Vorschaudatei", ID_PH_PPATH
+        MENUITEM "Kompletter Pfad der Vorschaudatei ohne Endung", ID_PH_PBASE
+        MENUITEM "Verzeichnispfad der Vorschaudatei", ID_PH_PDIR
+        MENUITEM "Vorschaudatei mit weiteren Optionen...", ID_PH_PREVIEWOPTIONS
         MENUITEM SEPARATOR
         MENUITEM "Prozentzeichen ('%')",        ID_PH_PERCENT
         MENUITEM SEPARATOR
@@ -3210,8 +3209,14 @@ BEGIN
         MENUITEM "Verzeichnispfad des aktiven Dokuments", ID_PH_CDIR
         MENUITEM "Aktives Dokument mit weiteren Optionen...", ID_PH_CURRENTOPTIONS
         MENUITEM SEPARATOR
+        MENUITEM "Kompletter Pfad der Vorschaudatei", ID_PH_PPATH
+        MENUITEM "Kompletter Pfad der Vorschaudatei ohne Endung", ID_PH_PBASE
+        MENUITEM "Verzeichnispfad der Vorschaudatei", ID_PH_PDIR
+        MENUITEM "Vorschaudatei mit weiteren Optionen...", ID_PH_PREVIEWOPTIONS
+        MENUITEM SEPARATOR
         MENUITEM "Nummer der aktiven Zeile im aktiven Dokument", ID_PH_CLINENR
         MENUITEM "Markierter Text oder aktives Wort im aktiven Dokument", ID_PH_CSELECTION
+        MENUITEM "Auflösung für das Vorschaubild", ID_PH_PREVIEWDPI
         MENUITEM SEPARATOR
         MENUITEM "Prozentzeichen ('%')",        ID_PH_PERCENT
         MENUITEM SEPARATOR
@@ -3298,6 +3303,33 @@ BEGIN
             MENUITEM "900 dpi",                     ID_PREVIEW_DPI_900
             MENUITEM "1200 dpi",                    ID_PREVIEW_DPI_1200
         END
+    END
+END
+
+IDR_POPUP_PLACEHOLDER_ALL_OPT MENU
+BEGIN
+    POPUP "IDR_POPUP_PLACEHOLDER_ALL_OPT"
+    BEGIN
+        MENUITEM "Kompletter Pfad der Hauptdatei", ID_PH_MPATH
+        MENUITEM "Kompletter Pfad der Hauptdatei ohne Endung", ID_PH_MBASE
+        MENUITEM "Verzeichnispfad der Hauptdatei", ID_PH_MDIR
+        MENUITEM "Hauptdatei mit weiteren Optionen...", ID_PH_MAINOPTIONS
+        MENUITEM SEPARATOR
+        MENUITEM "Kompletter Pfad des aktiven Dokuments", ID_PH_CPATH
+        MENUITEM "Kompletter Pfad des aktiven Dokuments ohne Endung", ID_PH_CBASE
+        MENUITEM "Verzeichnispfad des aktiven Dokuments", ID_PH_CDIR
+        MENUITEM "Aktives Dokument mit weiteren Optionen...", ID_PH_CURRENTOPTIONS
+        MENUITEM SEPARATOR
+        MENUITEM "Kompletter Pfad der Vorschaudatei", ID_PH_PPATH
+        MENUITEM "Kompletter Pfad der Vorschaudatei ohne Endung", ID_PH_PBASE
+        MENUITEM "Verzeichnispfad der Vorschaudatei", ID_PH_PDIR
+        MENUITEM "Vorschaudatei mit weiteren Optionen...", ID_PH_PREVIEWOPTIONS
+        MENUITEM SEPARATOR
+        MENUITEM "Nummer der aktiven Zeile im aktiven Dokument", ID_PH_CLINENR
+        MENUITEM "Markierter Text oder aktives Wort im aktiven Dokument", ID_PH_CSELECTION
+        MENUITEM "Auflösung für das Vorschaubild", ID_PH_PREVIEWDPI
+        MENUITEM SEPARATOR
+        MENUITEM "Prozentzeichen ('%')",        ID_PH_PERCENT
     END
 END
 
@@ -3812,6 +3844,11 @@ BEGIN
                             """%s"" ist keine bekannte Art von Nutzerkommandos."
     STE_PARSE_USERCOMMAND_HEADING 
                             "Die angegebene Ebene ""%s"" ist unbekannt bei der Definition des Nutzerkommandos ""%s""."
+    STE_PLACEHOLDER_EXAMPLE_PREVIEW 
+                            "C:\\LaTeX Dokumente\\txcpreview\\preview.tex"
+    STE_PLACEHOLDER_EXAMPLE_PREVIEW_SHORT 
+                            "C:\\LATEXD~1\\TXCPRE~1\\PREVIE~1.TEX"
+    STE_PREVIEWFILE_DESCRIPTION "Vorschaudatei"
 END
 
 STRINGTABLE
@@ -3992,10 +4029,6 @@ BEGIN
     STE_PLACEHOLDER_EXAMPLE_MAIN 
                             "C:\\LaTeX Dokumente\\Promotion\\Promotion.tex"
     STE_PLACEHOLDER_EXAMPLE_MAIN_SHORT "C:\\LATEXD~1\\PROMOT~1\\PROMOT~1.TEX"
-    STE_PLACEHOLDER_EXAMPLE_PREVIEW 
-                            "C:\\LaTeX Dokumente\\txcpreview\\preview.tex"
-    STE_PLACEHOLDER_EXAMPLE_PREVIEW_SHORT 
-                            "C:\\LATEXD~1\\TXCPRE~1\\PREVIE~1.TEX"
 END
 
 STRINGTABLE
@@ -4848,6 +4881,11 @@ BEGIN
     ID_LATEX_FILECOMPILE    "Erzeugt aus der aktuellen Datei ein druckbares Dokument\nAktives Dokument erstellen"
     ID_LATEX_FILECOMPILEANDVIEW 
                             "Erzeugt aus der aktuellen Datei ein druckbares Dokument und zeigt es an\nAktives Dokument erstellen und betrachten"
+    ID_PH_PPATH             "%pp"
+    ID_PH_PBASE             "%bp"
+    ID_PH_PDIR              "%dp"
+    ID_PH_PREVIEWOPTIONS    "\n[1]p"
+    ID_PH_PREVIEWDPI        "%DPI"
 END
 
 STRINGTABLE
@@ -4865,7 +4903,7 @@ BEGIN
                             "Blendet die Symbolleiste für häufig verwendete Formate ein oder aus.\nSymbolleiste für häufig verwendete Formate ein-/ausschalten"
     ID_VIEW_MENU_BAR        "Blendet die Menüleiste ein oder aus.\nMenüleiste ein-/ausschalten"
     ID_VIEW_FIND            "Blendet die Suchen && Lesezeichen-Symbolleiste ein oder aus.\nSuchen && Lesezeichen-Symbolleiste ein-/ausschalten"
-    ID_PH_MSSLASHDIR        "%sDm"
+    ID_PH_MSSLASHDIR        "%sDc"
     ID_PH_CPATH             "%pc"
     ID_PH_CSLASHPATH        "%Pc"
     ID_PH_CBASE             "%bc"
@@ -7449,14 +7487,8 @@ BEGIN
     POPUP "IDR_POPUP_PLACEHOLDER_DIR"
     BEGIN
         MENUITEM "Main file's full directory path", ID_PH_MDIR
-        MENUITEM "Main file's full directory path (using '/' as separator)", ID_PH_MSLASHDIR
-        MENUITEM "Main file's full directory path (8.3-format)", ID_PH_MSDIR
-        MENUITEM "Main file's full directory path (using '/' as separator) (8.3-format)", ID_PH_MSSLASHDIR
-        MENUITEM SEPARATOR
         MENUITEM "Current document's full directory path", ID_PH_CDIR
-        MENUITEM "Current document's full directory path (using '/' as separator)", ID_PH_CSLASHDIR
-        MENUITEM "Current document's full directory path (8.3-format)", ID_PH_CSDIR
-        MENUITEM "Current document's full directory path (using '/' as separator) (8.3-format)", ID_PH_CSSLASHDIR
+        MENUITEM "Preview file's full directory path", ID_PH_PDIR
         MENUITEM SEPARATOR
         MENUITEM "Percent sign ('%')",          ID_PH_PERCENT
     END
@@ -7475,6 +7507,11 @@ BEGIN
         MENUITEM "Current document's full path without extension", ID_PH_CBASE
         MENUITEM "Current document's full directory path", ID_PH_CDIR
         MENUITEM "Current document with further options...", ID_PH_CURRENTOPTIONS_NOOPT
+        MENUITEM SEPARATOR
+        MENUITEM "Preview file's full path",    ID_PH_PPATH
+        MENUITEM "Preview file's full path without extension", ID_PH_PBASE
+        MENUITEM "Preview file's full directory path", ID_PH_PDIR
+        MENUITEM "Preview file with further options...", ID_PH_PREVIEWOPTIONS
         MENUITEM SEPARATOR
         MENUITEM "Percent sign ('%')",          ID_PH_PERCENT
         MENUITEM SEPARATOR
@@ -7550,8 +7587,14 @@ BEGIN
         MENUITEM "Current document's full directory path", ID_PH_CDIR
         MENUITEM "Current document with further options...", ID_PH_CURRENTOPTIONS
         MENUITEM SEPARATOR
+        MENUITEM "Preview file's full path",    ID_PH_PPATH
+        MENUITEM "Preview file's full path without extension", ID_PH_PBASE
+        MENUITEM "Preview file's full directory path", ID_PH_PDIR
+        MENUITEM "Preview file with further options...", ID_PH_PREVIEWOPTIONS
+        MENUITEM SEPARATOR
         MENUITEM "Current document's active line number", ID_PH_CLINENR
         MENUITEM "Selected text or active word in the current document", ID_PH_CSELECTION
+        MENUITEM "Resolution for the preview image", ID_PH_PREVIEWDPI
         MENUITEM SEPARATOR
         MENUITEM "Percent sign ('%')",          ID_PH_PERCENT
         MENUITEM SEPARATOR
@@ -7638,6 +7681,33 @@ BEGIN
             MENUITEM "900 dpi",                     ID_PREVIEW_DPI_900
             MENUITEM "1200 dpi",                    ID_PREVIEW_DPI_1200
         END
+    END
+END
+
+IDR_POPUP_PLACEHOLDER_ALL_OPT MENU
+BEGIN
+    POPUP "IDR_POPUP_PLACEHOLDER_ALL_OPT"
+    BEGIN
+        MENUITEM "Main file's full path",       ID_PH_MPATH
+        MENUITEM "Main file's full path without extension", ID_PH_MBASE
+        MENUITEM "Main file's full directory path", ID_PH_MDIR
+        MENUITEM "Main file with further options...", ID_PH_MAINOPTIONS
+        MENUITEM SEPARATOR
+        MENUITEM "Current document's full path", ID_PH_CPATH
+        MENUITEM "Current document's full path without extension", ID_PH_CBASE
+        MENUITEM "Current document's full directory path", ID_PH_CDIR
+        MENUITEM "Current document with further options...", ID_PH_CURRENTOPTIONS
+        MENUITEM SEPARATOR
+        MENUITEM "Preview file's full path",    ID_PH_PPATH
+        MENUITEM "Preview file's full path without extension", ID_PH_PBASE
+        MENUITEM "Preview file's full directory path", ID_PH_PDIR
+        MENUITEM "Preview file with further options...", ID_PH_PREVIEWOPTIONS
+        MENUITEM SEPARATOR
+        MENUITEM "Current document's active line number", ID_PH_CLINENR
+        MENUITEM "Selected text or active word in the current document", ID_PH_CSELECTION
+        MENUITEM "Resolution for the preview image", ID_PH_PREVIEWDPI
+        MENUITEM SEPARATOR
+        MENUITEM "Percent sign ('%')",          ID_PH_PERCENT
     END
 END
 
@@ -8054,6 +8124,11 @@ BEGIN
                             """%s"" is not recognized as a type for a parser command."
     STE_PARSE_USERCOMMAND_HEADING 
                             "The given heading level ""%s"" is not recognized in the definition of the parser command ""%s""."
+    STE_PLACEHOLDER_EXAMPLE_PREVIEW 
+                            "C:\\LaTeX Documents\\txcpreview\\preview.tex"
+    STE_PLACEHOLDER_EXAMPLE_PREVIEW_SHORT 
+                            "C:\\LATEXD~1\\TXCPRE~1\\PREVIE~1.TEX"
+    STE_PREVIEWFILE_DESCRIPTION "Preview file"
 END
 
 STRINGTABLE
@@ -8197,10 +8272,6 @@ BEGIN
                             "C:\\LATEXD~1\\PHDTHE~1\\INTROD~1.TEX"
     STE_PLACEHOLDER_EXAMPLE_MAIN "C:\\LaTeX Documents\\PHD Thesis\\PHD.tex"
     STE_PLACEHOLDER_EXAMPLE_MAIN_SHORT "C:\\LATEXD~1\\PHDTHE~1\\PHD.TEX"
-    STE_PLACEHOLDER_EXAMPLE_PREVIEW 
-                            "C:\\LaTeX Documents\\txcpreview\\preview.tex"
-    STE_PLACEHOLDER_EXAMPLE_PREVIEW_SHORT 
-                            "C:\\LATEXD~1\\TXCPRE~1\\PREVIE~1.TEX"
 END
 
 STRINGTABLE
@@ -8732,6 +8803,11 @@ BEGIN
     ID_LATEX_FILECOMPILE    "Builds a printable output for the active file\nBuild current file"
     ID_LATEX_FILECOMPILEANDVIEW 
                             "Builds a printable output for the active file and shows it\nBuild and view current file"
+    ID_PH_PPATH             "%pp"
+    ID_PH_PBASE             "%bp"
+    ID_PH_PDIR              "%dp"
+    ID_PH_PREVIEWOPTIONS    "\n[1]p"
+    ID_PH_PREVIEWDPI        "%DPI"
 END
 
 STRINGTABLE
@@ -9029,6 +9105,7 @@ END
 STRINGTABLE
 BEGIN
     ID_PH_CSDIR             "%sdc"
+    ID_PH_CSSLASHDIR        "%sDc"
     ID_PH_CLINENR           "%l"
     ID_PH_PERCENT           "%%"
     ID_PROJECT_NEW          "Creates a new project\nNew Project"
