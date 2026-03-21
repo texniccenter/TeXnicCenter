@@ -268,11 +268,20 @@ void CPlaceholderSingleOptDlg::GetPossibleOptions(bool* pbForward,bool* pbShort)
 
 	//Get the Type of Placeholder
 	int nPHType = m_PHTypeCombo.GetCurSel();
-	if ((nPHType < 0) || (nPHType > 6))
+	if ((nPHType < 0) || (nPHType > 7))
 	{
 		return;
 	}
 
+	//p b w d n t e r
+	//0: Full path;
+	//1: Full path without extension;
+	//2: Relative path starting in project directory;
+	//3: Full directory path;
+	//4: Name (with extension);
+	//5: Title (without extension);
+	//6: Extension (without leading point);
+	//7: Drive letter followed by colon (':');
 	switch (nPHType)
 	{
 		default:
@@ -280,22 +289,22 @@ void CPlaceholderSingleOptDlg::GetPossibleOptions(bool* pbForward,bool* pbShort)
 			*pbShort = true;
 			break;
 
-		case 3: //Name (with extension)
+		case 4: //Name (with extension)
 			*pbForward = false;
 			*pbShort = true;
 			break;
 
-		case 4: //Title (without extension)
+		case 5: //Title (without extension)
 			*pbForward = false;
 			*pbShort = true;
 			break;
 
-		case 5: //Extension (without leading point)
+		case 6: //Extension (without leading point)
 			*pbForward = false;
 			*pbShort = true;
 			break;
 
-		case 6: //Drive letter followed by colon (':')
+		case 7: //Drive letter followed by colon (':')
 			*pbForward = false;
 			*pbShort = false;
 			break;
