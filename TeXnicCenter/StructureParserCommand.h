@@ -56,6 +56,41 @@ protected:
 
 
 /** A parser command definition for input-like commands.
+
+	This parser command is used for the internal, pre-defined input commands
+	of LaTeX, which are \input{} and \include{}.
+	Files captured using this command
+	will appear in the list of files
+	and they will be parsed using the structure parser.
+
+	This parser command can also be established by the user
+	by adding a TXCUserCommand block in a parsed tex-file like this:
+
+	\code{.tex}
+	% TXCUserCommand: InputFileTeXParse
+	% Name: includetikz
+	% Description: including TikZ files
+	% \\includetikz\s*\{.*\}\{\s*\"?([^\}]*)\"?\s*\}
+	% Filename: 1
+	% Prepend: figures/
+	% Append: .tikz
+	\endcode
+
+	This supports the following definition in LaTeX:
+
+	\code{.tex}
+	\newcommand{\includetikz}[2]{%
+	\tikzsetnextfilename{#2}%
+	\includegraphics[width=#1]{figures/#2.tikz}%
+	}
+	\endcode
+
+	The user would then include TikZ files using this command
+	and TeXnicCenter is able to parse those files as well:
+
+	\code{.tex}
+	\includetikz{\ltwopicwidth}{UniKDE10}
+	\endcode
 */
 class StructureParserCommandTeXFile : public StructureParserCommand
 {
@@ -68,10 +103,40 @@ public:
 	{}
 
 public:
+	///String to add to the beginning of the captured file name. Often a directory.
+	CString Prepend;
+	///String to add to the end of the captured file name. Often a file extension.
+	CString Append;
 };
 
 
 /** A parser command definition for section-like commands, i.e., headings.
+
+	This parser command is used for the internal, pre-defined headings in LaTeX
+	such as \chapter{}, \section{}, and so on.
+
+	The user can also establish a section heading command
+	by adding a TXCUserCommand block in a parsed tex-file like this:
+
+	\code{.tex}
+	% TXCUserCommand: Heading           			   												
+	% Name: mysubsection
+	% Description: TXC 3.0-style parsing of headers
+	%\\mysubsection\s*\*?\s*([\[\{].*[\]\}])
+	% Title: 1
+	% Level: subsection
+
+	\NewDocumentCommand{\mysubsection}{m}{\subsection{#1}}
+	\endcode
+
+	Supported strings for "Level" are "appendix", "part", "chapter", "section", "subsection", "subsubsection".
+
+	The user would then write their own subsections using this command
+	and TeXnicCenter is able to detect them as well:
+
+	\code{.tex}
+	\mysubsection{A visible subsection}
+	\endcode
 */
 class StructureParserCommandHeading : public StructureParserCommand
 {

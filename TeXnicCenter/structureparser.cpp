@@ -350,11 +350,12 @@ void CStructureParser::ParseString(LPCTSTR lpText, int nLength, CCookieStack &co
 
 		const StructureParserCommandTeXFile& CmdTeXFile = CmdsInput[idxMatched];
 
-		// parse input file
+		// parse input file, construct base file name
 		auto Grp = what[CmdTeXFile.idxMatchGroup];
 		CString strPath(Grp.first, Grp.second - Grp.first);
 		strPath.Trim();
 		strPath.Trim(_T('"'));
+		strPath = CmdTeXFile.Prepend + strPath + CmdTeXFile.Append;
 
 		/* Which file does LaTeX include? (tested with MikTeX 2.3)
 
@@ -1561,7 +1562,10 @@ void CStructureParser::AddParserCommand(const std::vector<CString>& Definition,
 	if (Definition[0].Compare(_T("InputFileTeXParse")) == 0)
 	{
 		StructureParserCommandTeXFile NewCmd;
-		if (!AddParserCommandBasic(&NewCmd, 5, Definition, strActualFile, nStartDefLine, nFileDepth)) return;
+		if (!AddParserCommandBasic(&NewCmd, 7, Definition, strActualFile, nStartDefLine, nFileDepth)) return;
+
+		NewCmd.Prepend = ExtractDefStr(Definition[5]);
+		NewCmd.Append = ExtractDefStr(Definition[6]);
 
 		//Success
 		CString Message;

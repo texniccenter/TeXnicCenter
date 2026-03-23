@@ -44,6 +44,8 @@ since the structure parser uses this version.
 % Description: augmenting the input command with some extras
 % \\myinput\s*\{\s*\"?([^\}]*)\"?\s*\}
 % Filename: 1
+% Prepend: 
+% Append: 
 % 
 \NewDocumentCommand{\myinput}{m}{\input{#1}}
 \NewDocumentCommand{\MyInput}{m}{\input{#1}}
@@ -60,6 +62,8 @@ since the structure parser uses this version.
 % Description: augmenting the input command with some extras
 % \\MyInput\s*\{\s*\"?([^\}]*)\"?\s*\}
 % Filename: 1
+% Prepend: 
+% Append: 
 
 %Now it should be detected!
 \MyInput{section}
@@ -137,6 +141,8 @@ since the structure parser uses this version.
 % Description: augmenting the input command with some extras
 % \\myinput\s*\{\s*\"?([^\}]*)\"?\s*\}
 % Filename: 1
+% Prepend: 
+% Append: 
 
 %% Regular expression has an error
 % TXCUserCommand: InputFileTeXParse
@@ -144,6 +150,8 @@ since the structure parser uses this version.
 % Description: augmenting the input command with some extras
 % \\myinput\s*\{\s*\"?([^\}]*)\"?\s*\}[
 % Filename: 1
+% Prepend: 
+% Append: 
 
 %% Trying to use a non-existing capture group
 % TXCUserCommand: InputFileTeXParse
@@ -151,6 +159,8 @@ since the structure parser uses this version.
 % Description: augmenting the input command with some extras
 % \\myinput\s*\{\s*\"?([^\}]*)\"?\s*\}
 % Filename: -1
+% Prepend: 
+% Append: 
 
 %% Trying to use a non-existing capture group
 % TXCUserCommand: InputFileTeXParse
@@ -158,6 +168,8 @@ since the structure parser uses this version.
 % Description: augmenting the input command with some extras
 % \\myinput\s*\{\s*\"?([^\}]*)\"?\s*\}
 % Filename: 2
+% Prepend: 
+% Append: 
 
 
 \end{document}
