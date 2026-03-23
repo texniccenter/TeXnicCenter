@@ -75,11 +75,42 @@ void UserTool::Serialize(CArchive& ar)
 
 	if (ar.IsLoading())
 	{
+		////////////////////////////
+		// Loading
+
+//		int nVer = ar.GetObjectSchema();
+//		if (nVer > 0)
+//		{
+//			int nTemp;
+//			ar >> nTemp;
+//			m_bUseOutputWindow = (bool)nTemp;
+//			ar >> nTemp;
+//			m_bPromptForArguments = (bool)nTemp;
+//			ar >> nTemp;
+//			m_bCloseConsoleWindow = (bool)nTemp;
+//			ar >> m_strInputFile;
+//			ar >> m_strOutputFile;
+//		}
+//		else
+//		{
 		m_bUseOutputWindow = false;
 		m_bPromptForArguments = false;
 		m_bCloseConsoleWindow = false;
 		m_strInputFile.Empty();
 		m_strOutputFile.Empty();
+//		}
+
+	}
+	else
+	{
+		////////////////////////////
+		// Saving
+
+//		ar << (int)m_bUseOutputWindow;
+//		ar << (int)m_bPromptForArguments;
+//		ar << (int)m_bCloseConsoleWindow;
+//		ar << m_strInputFile;
+//		ar << m_strOutputFile;
 	}
 }
 
@@ -123,6 +154,9 @@ CString UserTool::GetAdvDescription()
 
 BOOL UserTool::Invoke()
 {
+//	HANDLE hStdInput = INVALID_HANDLE_VALUE;
+//	HANDLE hStdOutput = INVALID_HANDLE_VALUE;
+
 	if (m_strCommand.IsEmpty())
 	{
 		AfxMessageBox(STE_TOOL_NOCMDLINE, MB_ICONINFORMATION|MB_OK);
@@ -135,6 +169,37 @@ BOOL UserTool::Invoke()
 
 	try
 	{
+//		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+//		// prepare handles for input and output redirection
+//		SECURITY_ATTRIBUTES	sa = {
+//			sizeof(SECURITY_ATTRIBUTES),
+//			NULL,
+//			TRUE
+//		};
+//
+//		// Opening file, if input redirection should be used
+//		if (!m_strInputFile.IsEmpty())
+//		{
+//			hStdInput = CreateFile(
+//				AfxExpandPlaceholders(m_strInputFile, strMainPath, strCurrentPath),
+//				GENERIC_READ, FILE_SHARE_READ,
+//				&sa, OPEN_EXISTING, 0, NULL);
+//			if (hStdInput == INVALID_HANDLE_VALUE)
+//				throw FALSE;
+//		}
+//
+//		// Creating new file, if output redirection should be used
+//		if (!m_strOutputFile.IsEmpty())
+//		{
+//			hStdOutput = CreateFile(
+//				AfxExpandPlaceholders(m_strOutputFile, strMainPath, strCurrentPath),
+//				GENERIC_WRITE, 0,
+//				&sa, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+//			if (hStdOutput == INVALID_HANDLE_VALUE)
+//				throw FALSE;
+//		}
+
+
 		//Be careful with the InitialDirectory: With CreateProcess it is not allowed
 		// to be quoted or empty or elsewise non-valid.
 		PInfo.bExpandPlaceholderSets = false;
