@@ -61,10 +61,15 @@ const int DISPLAY_SLOW				= 70;
 #define NORMAL_TEXT_COLOR				DARKBLUE
 
 // You can set font heights here to suit your taste
-const int TOP_LEVEL_TITLE_HEIGHT = 21;
-const int TOP_LEVEL_GROUP_HEIGHT =  19;
-const int GROUP_TITLE_HEIGHT =    	17;
-const int NORMAL_TEXT_HEIGHT = 15;
+//const int TOP_LEVEL_TITLE_HEIGHT = 21;
+//const int TOP_LEVEL_GROUP_HEIGHT =  19;
+//const int GROUP_TITLE_HEIGHT =    	17;
+//const int NORMAL_TEXT_HEIGHT = 15;
+
+const int TOP_LEVEL_TITLE_HEIGHT = 29;
+const int TOP_LEVEL_GROUP_HEIGHT =  27;
+const int GROUP_TITLE_HEIGHT =    	25;
+const int NORMAL_TEXT_HEIGHT = 25;
 
 
 
@@ -83,19 +88,19 @@ const TCHAR DISPLAY_BITMAP      = _T('\b');
 // (see #defines above)
 LPCTSTR const pArrCredit[] =
 {
-	_T("Copyright © 1999-2023 The TeXnicCenter Team\t"),
+	_T("Copyright © 1999-2026 The TeXnicCenter Team\t"),
 	_T("www.TeXnicCenter.org\t"),
 	_T(""),
 	_T(""),
 	_T("IDB_SEPARATOR\b"),
 	_T(""),
-	_T("Idea\r"),
-	_T(""),
-	_T("Sven Wiegand\f"),
-	_T(""),
 	_T("Maintainer\r"),
 	_T(""),
 	_T("Tino Weinkauf\f"),
+	_T(""),
+	_T("Founder\r"),
+	_T(""),
+	_T("Sven Wiegand\f"),
 	_T(""),
 	_T(""),
 	_T("IDB_SEPARATOR\b"),
@@ -124,8 +129,9 @@ LPCTSTR const pArrCredit[] =
 	_T("Additional Codes\t"),
 	_T(""),
 	_T("Loïc d'Anterroches, Stefan Ascher, Adam Clauss, Michael Dunn\f"),
-	_T("Raffi Enficiaud, Mark Findlay, Chris Norris, Stephan Schrader, Paul Selormey\f"),
-	_T("Martin Stanek, Alexander Täschner, Pavel Vacha, Christian Welzel\f"),
+	_T("Raffi Enficiaud, Mark Findlay, Chris Norris, OgreTransporter\f"),
+	_T("Stephan Schrader, Paul Selormey, Martin Stanek\f"),
+	_T("Alexander Täschner, Pavel Vacha, Christian Welzel\f"),
 	_T(""),
 	_T(""),
 	_T("IDB_SEPARATOR\b"),
@@ -154,7 +160,8 @@ LPCTSTR const pArrCredit[] =
 	_T(""),
 	_T("IDB_SEPARATOR\b"),
 	_T(""),
-	_T("Many thanks to all the users at the TeXnicCenter-Users mailing list\f"),
+	_T("Many thanks to all the users\f"),
+	_T("at the TeXnicCenter-Users mailing list\f"),
 	_T("for their tips and suggestions!\f"),
 	_T(""),
 	_T(""),
@@ -206,7 +213,7 @@ CAboutDlg::CAboutDlg()
 	else
 	{
 		m_strVersion = _T("Unknown");
-		CopyrightText = _T("(c) 1999-2023 The TeXnicCenter Team");
+		CopyrightText = _T("(c) 1999-2026 The TeXnicCenter Team");
 	}
 
 	//Add 32-bit or 64-bit to the version info. That is good for error reports.
