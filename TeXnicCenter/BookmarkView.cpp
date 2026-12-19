@@ -71,6 +71,9 @@ int BookmarkView::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	list_view_.SetColumnCompareFunction(FileColumn,std::bind(&BookmarkView::CompareFile,this,_1,_2));
 	list_view_.SetColumnCompareFunction(LineColumn,std::bind(&BookmarkView::CompareLine,this,_1,_2));
 
+	// Sorted by file and line by default
+	list_view_.Sort(FileColumn,true);
+
 	::SetWindowTheme(list_view_,L"explorer",0);
 
 	return 0;
@@ -132,8 +135,7 @@ void BookmarkView::Populate()
 			InsertRow(*it);
 	}
 
-	if (list_view_.IsSorted())
-		list_view_.Sort();
+	//InsertRow() above sorted already
 
 	list_view_.SetRedraw(TRUE);
 }
@@ -204,7 +206,9 @@ void BookmarkView::InsertRow(BookmarkId id)
 	if (FindRow(id) != -1)
 		return;
 
-	const int index = list_view_.InsertItem(LVIF_PARAM|LVIF_TEXT,list_view_.GetItemCount(),
+	// Keeps the rows in the order the user sorted them by
+	const int index = list_view_.InsertItem(LVIF_PARAM|LVIF_TEXT,
+		list_view_.GetSortedInsertIndex(static_cast<LPARAM>(id)),
 		_T(""),0,0,0,static_cast<LPARAM>(id));
 
 	if (index != -1)

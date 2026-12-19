@@ -166,3 +166,37 @@ bool SortListCtrl::IsSorted() const
 {
 	return GetSortColumn() != -1;
 }
+
+int SortListCtrl::GetSortedInsertIndex(LPARAM data) const
+{
+	const int count = GetItemCount();
+
+	if (!IsSorted()) return count;
+
+	CompareFunctionContainerType::const_iterator it = compare_functions_.find(sort_column_);
+
+	if (it == compare_functions_.end()) return count;
+
+	// Binary search for the first item that sorts after data
+	int low = 0;
+	int high = count;
+
+	while (low < high)
+	{
+		const int mid = low + (high - low) / 2;
+		int result = it->second(static_cast<LPARAM>(GetItemData(mid)), data);
+
+		if (!ascending_) result = -result;
+
+		if (result <= 0)
+		{
+			low = mid + 1;
+		}
+		else
+		{
+			high = mid;
+		}
+	}
+
+	return low;
+}

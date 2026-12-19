@@ -66,6 +66,10 @@ public:
 	void Sort(int column, bool ascending);
 	void Sort();
 	bool IsSorted() const;
+	/// Returns the index at which an item with \a data must be inserted to keep
+	/// the list sorted (after any equal items), or the item count if the list
+	/// is not sorted.
+	int GetSortedInsertIndex(LPARAM data) const;
 };
 
 
