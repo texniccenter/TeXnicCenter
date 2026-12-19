@@ -6,7 +6,8 @@
 #include "CodeDocument.h"
 #include "global.h"
 #include "SpellerBackgroundThread.h"
-#include "CodeBookmark.h"
+#include "DocumentBookmarks.h"
+#include "LatexProject.h"
 #include "EncodingConverter.h"
 #include "configuration.h"
 #include "EndOfLineMode.h"
@@ -491,6 +492,7 @@ CodeDocument::CodeDocument()
 , save_copy_(false)
 , surpressModifiedChange_(false)
 {
+	bookmarks_.reset(new DocumentBookmarks(*this));
 }
 
 BOOL CodeDocument::OnNewDocument()
@@ -839,13 +841,10 @@ BOOL CodeDocument::OnOpenDocument(LPCTSTR lpszPathName)
 	view->SetModified(false);
 	::SHAddToRecentDocs(SHARD_PATH, lpszPathName);
 
+	// Restore the bookmarks, if any. The path name is set later.
+	bookmarks_->Attach(lpszPathName);
+
 	if (CLaTeXProject* p = theApp.GetProject()) {
-		BookmarkContainerType bookmarks;
-
-		// Restore the bookmarks, if any
-		if (p->GetBookmarks(lpszPathName,bookmarks))
-			SetBookmarks(bookmarks.begin(),bookmarks.end());
-
 		FoldingPointContainerType points;
 
 		// Restore the folding
@@ -864,48 +863,29 @@ void CodeDocument::OnEditToggleBookmark()
 
 void CodeDocument::OnEditClearAllBookmarks()
 {
-	RemoveAllBookmarks();
-	OnRemovedAllBookmarks();
-}
-
-void CodeDocument::OnRemovedAllBookmarks(void)
-{
-	if (CLaTeXProject* p = theApp.GetProject())
-		p->RemoveAllBookmarks(GetFilePath());
-}
-
-void CodeDocument::RemoveAllBookmarks()
-{
-	GetView()->GetCtrl().MarkerDeleteAll(Bookmark);
-}
-
-const BookmarkContainerType CodeDocument::GetBookmarks()
-{
-	BookmarkContainerType bookmarks;
-	int line = 0;
-
-	while ((line = GetView()->GetCtrl().MarkerNext(line,1 << CodeDocument::Bookmark)) >= 0) {
-		bookmarks.push_back(CodeBookmark(line));
-		++line;
-	}
-
-	return bookmarks;
+	bookmarks_->RemoveAll();
 }
 
 void CodeDocument::ToggleBookmark( int line )
 {
-	int marker = GetView()->GetCtrl().MarkerGet(line);
+	bookmarks_->Toggle(line);
+}
 
-	const ::CodeBookmark b(line);
+void CodeDocument::AddBookmark(int line, LPCTSTR name)
+{
+	bookmarks_->Add(line,name);
+}
 
-	if (marker & 1 << Bookmark) { // present
-		GetView()->GetCtrl().MarkerDelete(line,Bookmark);
-		OnBookmarkRemoved(b);
-	}
-	else {
-		GetView()->GetCtrl().MarkerAdd(line,Bookmark);
-		OnBookmarkAdded(b);
-	}
+DocumentBookmarks& CodeDocument::GetDocumentBookmarks()
+{
+	return *bookmarks_;
+}
+
+void CodeDocument::AttachBookmarks()
+{
+	// Untitled documents have no file path yet
+	if (!GetFilePath().IsEmpty())
+		bookmarks_->Attach(GetFilePath());
 }
 
 void CodeDocument::SetEncoding(Encoding e)
@@ -1268,6 +1248,8 @@ const FoldingPointContainerType CodeDocument::GetFoldingPoints( bool contracted 
 
 void CodeDocument::OnCloseDocument()
 {
+	bookmarks_->Detach();
+
 	if (GetView()) { // Is the view attached?
 		if (CLaTeXProject* p = theApp.GetProject())
 			p->SetFoldingPoints(GetPathName(),GetContractedFoldingPoints());
@@ -1367,7 +1349,11 @@ void CodeDocument::UpdateTextBufferOnExternalChange()
 	}
 
 	if (nResult == IDYES) {
+		// Loading moves the markers around: detach, which keeps the saved
+		// bookmarks, and attach again, which finds their lines in the new text
+		bookmarks_->Detach();
 		DWORD dwResult = LoadFile(GetPathName());
+		AttachBookmarks();
 
 		if (dwResult != ERROR_SUCCESS) {
 			strMsg.Format(STE_FILE_INUSE,
@@ -1385,6 +1371,7 @@ void CodeDocument::UpdateTextBufferOnExternalChange()
 
 void CodeDocument::DeleteContents()
 {
+	bookmarks_->Detach();
 	SetFilePath(NULL);
 
 	if (CScintillaView* v = GetView())
@@ -1419,21 +1406,12 @@ void CodeDocument::SetPathName(LPCTSTR lpszPathName, BOOL bAddToMRU)
 	CScintillaDoc::SetPathName(lpszPathName,bAddToMRU);
 }
 
-void CodeDocument::OnBookmarkAdded(const CodeBookmark& b)
-{
-	if (CLaTeXProject* p = theApp.GetProject())
-		p->AddBookmark(GetFilePath(),b);
-}
-
-void CodeDocument::OnBookmarkRemoved(const CodeBookmark& b)
-{
-	if (CLaTeXProject* p = theApp.GetProject())
-		p->RemoveBookmark(GetFilePath(),b);
-}
-
 BOOL CodeDocument::OnSaveDocument(LPCTSTR lpszPathName)
 {
-	DWORD result = SaveFile(lpszPathName,!save_copy_);
+	const bool save_copy = save_copy_;
+	save_copy_ = false;
+
+	const DWORD result = SaveFile(lpszPathName,!save_copy);
 	BOOL b;
 
 	if (result != ERROR_SUCCESS) {
@@ -1444,19 +1422,24 @@ BOOL CodeDocument::OnSaveDocument(LPCTSTR lpszPathName)
 			(LPCTSTR)AfxFormatSystemString(result));
 		AfxMessageBox(strMsg,MB_ICONEXCLAMATION | MB_OK);
 
-		save_copy_ = false;
 		b = FALSE;
 	}
 	else {
 		b = TRUE;
 
-		save_copy_ = false;
+		// The file on disk now matches the text: the bookmark positions
+		// become the saved ones. A copy leaves this document's file as it is.
+		if (!save_copy)
+			bookmarks_->CheckIn(lpszPathName);
+
 		theApp.m_pMainWnd->SendMessage(WM_COMMAND,ID_DOCUMENT_SAVED);
 	}
 
 	SnapFileState();
 
-	return TRUE;
+	// Success, not "handled": CDocument::DoSave() neither renames the document
+	// nor reports success to DoFileSave() and SaveModified() if this is FALSE.
+	return b;
 }
 
 void CodeDocument::MarkTitleAsModified(bool modified)

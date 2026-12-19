@@ -2,7 +2,6 @@
 
 #include "LaTeXDocumentBase.h"
 
-class CodeBookmark;
 
 class LaTeXDocument : 
 	public LaTeXDocumentBase

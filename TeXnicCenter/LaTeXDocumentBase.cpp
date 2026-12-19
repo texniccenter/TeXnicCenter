@@ -4,7 +4,6 @@
 #include "global.h"
 #include "textfilesavedialog.h"
 #include "configuration.h"
-#include "CodeBookmark.h"
 #include "CodeDocument.h"
 #include "LaTeXDocumentBase.h"
 

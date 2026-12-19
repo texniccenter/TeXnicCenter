@@ -62,10 +62,16 @@
     <ClCompile Include="BibView.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="BookmarkEventArgs.cpp">
+    <ClCompile Include="BookmarkStore.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="BookmarkView.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="DocumentBookmarks.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="FoldingPoint.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="BrowseButton.cpp">
@@ -75,9 +81,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="childfrm.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="CodeBookmark.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="CodeDocument.cpp">
@@ -117,9 +120,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="ErrorListPane.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="EventArgs.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="FileChangeWatcher.cpp">
@@ -547,10 +547,16 @@
     <ClInclude Include="BibView.h">
       <Filter>Source Files</Filter>
     </ClInclude>
-    <ClInclude Include="BookmarkEventArgs.h">
+    <ClInclude Include="BookmarkStore.h">
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="BookmarkView.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DocumentBookmarks.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="FoldingPoint.h">
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="BrowseButton.h">
@@ -563,9 +569,6 @@
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="childfrm.h">
-      <Filter>Source Files</Filter>
-    </ClInclude>
-    <ClInclude Include="CodeBookmark.h">
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="CodeDocument.h">
@@ -611,9 +614,6 @@
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="ErrorListPane.h">
-      <Filter>Source Files</Filter>
-    </ClInclude>
-    <ClInclude Include="EventArgs.h">
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="FileChangeWatcher.h">

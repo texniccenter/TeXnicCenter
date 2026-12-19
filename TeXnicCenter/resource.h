@@ -210,7 +210,7 @@
 #define IDC_SEARCH_OUTPUT1              1132
 #define IDC_SEARCH_OUTPUT2              1133
 #define IDB_BUILD_ANIMATION             1137
-#define IDS_UNNAMED_BOOKMARK_FORMAT     1138
+#define IDS_BOOKMARK_LINE_FORMAT        1138
 #define STE_ALL_FILES_FILTER            1140
 #define IDC_OW_MIKTEXYES                1141
 #define IDC_OW_MIKTEXNO                 1142
@@ -416,7 +416,6 @@
 #define STE_TB_INSERT                   1342
 #define STE_TB_LATEX                    1343
 #define STE_TB_MAINFRAME                1344
-#define IDS_LINE_NUMBER                 1345
 #define IDS_EDIT_TEXT_NOT_FOUND         1346
 #define IDS_DO_NOT_SAVE                 1347
 #define IDS_BIBTEX_RESULT               1348
@@ -1023,8 +1022,6 @@
 #define ID_TOOLS_ENTRY                  33799
 #define ID_USER_TOOL_FIRST              33800
 #define ID_USER_TOOL_LAST               34000
-#define ID_BUTTON38599                  38599
-#define ID_BUTTON38600                  38600
 #define ID_INSERT_A                     40000
 #define ID_INSERT_ABSTRACT              40001
 #define ID_INSERT_ACUTE                 40002
@@ -1530,7 +1527,6 @@
 #define ID_PREVIEW_REFRESH_SUCCESS      40713
 #define ID_PREVIEW_REFRESH_ERROR        40714
 #define ID_PREVIEW_CANCEL               40715
-#define IDR_BOOKMARK_VIEW               57672
 #define IDR_ERROR_VIEW                  57673
 #define IDR_MAINFRAMEOLD                57675
 #define IDR_LATEXDOCTYPEOLD             57676

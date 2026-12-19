@@ -53,6 +53,7 @@
 #include "Speller.h"
 #include "SpellCheckDlg.h"
 #include "LaTeXDocument.h"
+#include "DocumentBookmarks.h"
 #include "TeXnicCenter.h"
 
 IMPLEMENT_DYNCREATE(CLaTeXProject,CProject)
@@ -331,6 +332,8 @@ void CLaTeXProject::OnClosing()
 				CDocument* doc = t->GetNextDoc(pos);
 				ASSERT(doc->IsKindOf(RUNTIME_CLASS(CodeDocument)));
 				SetFoldingPoints(doc->GetPathName(),static_cast<CodeDocument*>(doc)->GetContractedFoldingPoints());
+				// Unsaved documents are closed without saving after the session is written
+				static_cast<CodeDocument*>(doc)->GetDocumentBookmarks().KeepUnsavedPositions();
 			}
 		}
 
@@ -569,25 +572,14 @@ void CLaTeXProject::SerializeSession(CIniFile &ini, BOOL bWrite)
 
 #pragma region Bookmarks
 
-		typedef FileBookmarksContainerType::iterator IB;
-		std::basic_ostringstream<TCHAR> oss;
-
-		for (IB it = bookmarks_.begin(); it != bookmarks_.end(); ++it) 
-		{
-			oss.str(_T(""));
-			oss.clear();
-
-			const BookmarkContainerType& bookmarks = it->second;
-			std::copy(bookmarks.begin(),bookmarks.end(),std::ostream_iterator<CodeBookmark,TCHAR>(oss,_T(" ")));
-
-			ini.SetValue(BookmarksKey,it->first,oss.str().c_str());
-		}
+		bookmark_store_.Write(ini,BookmarksKey);
 
 #pragma endregion
 
 #pragma region Folding points
 
 		typedef FileFoldingPointsContainerType::iterator IF;
+		std::basic_ostringstream<TCHAR> oss;
 
 		for (IF it = folding_points_.begin(); it != folding_points_.end(); ++it) 
 		{
@@ -622,38 +614,16 @@ void CLaTeXProject::SerializeSession(CIniFile &ini, BOOL bWrite)
 
 #pragma region Bookmarks
 
-		// Restore the bookmarks before the views are created
+		// Restore the bookmarks before the documents are opened,
 		// otherwise the bookmarks will not be visible
-		typedef std::multimap<CString,CString> ValueContainerType;
-		ValueContainerType values;
-
-		bookmarks_.clear();
-
-		BookmarkContainerType bookmarks;
-
-		if (ini.GetValues(BookmarksKey,values))
-		{
-			std::basic_istringstream<TCHAR> iss;
-			typedef std::istream_iterator<CodeBookmark,TCHAR> iterator_type;
-			typedef ValueContainerType::iterator I;
-
-			for (I it = values.begin(); it != values.end(); ++it)
-			{
-				iss.clear();
-				iss.str(static_cast<LPCTSTR>(it->second)); // Value
-
-				bookmarks.clear();
-
-				std::copy(iterator_type(iss),iterator_type(),std::back_inserter(bookmarks));
-				bookmarks_.insert(std::make_pair(it->first,bookmarks)); 
-			}
-		}
+		bookmark_store_.Read(ini,BookmarksKey);
 
 #pragma endregion
 
 #pragma region Folding points
 		// Restore the folding points before the views are created
 		// otherwise the folding will no be set
+		typedef std::multimap<CString,CString> ValueContainerType;
 		ValueContainerType FoldingValues;
 
 		folding_points_.clear();
@@ -1185,6 +1155,22 @@ BOOL CLaTeXProject::CreateProjectViews()
 	ASSERT(m_pwndMainFrame);
 	m_pwndMainFrame->OnOpenProject(this);
 
+	// Documents opened before the project, e.g., the one a new project is
+	// created from, have plain markers: they become bookmarks now
+	POSITION pos = theApp.GetFirstDocTemplatePosition();
+
+	while (pos)
+	{
+		CDocTemplate* t = theApp.GetNextDocTemplate(pos);
+		POSITION pos1 = t->GetFirstDocPosition();
+
+		while (pos1)
+		{
+			if (CodeDocument* doc = DYNAMIC_DOWNCAST(CodeDocument,t->GetNextDoc(pos1)))
+				doc->AttachBookmarks();
+		}
+	}
+
 	return TRUE;
 }
 
@@ -1274,133 +1260,9 @@ const CString CLaTeXProject::GetIgnoredWordsFileName() const
 	return GetDirectory() + _T("\\") + GetTitle() + _T(".tiw");
 }
 
-namespace {
-	void CallEventFunction(const std::function<void (CLaTeXProject*, const BookmarkEventArgs&)>& f, 
-		CLaTeXProject* s, const BookmarkEventArgs& a)
-	{
-		f(s,a);
-	}
-}
-
-void CLaTeXProject::AddBookmark( const CString& filename, const CodeBookmark& b )
+BookmarkStore& CLaTeXProject::GetBookmarkStore()
 {
-	const CString name = CPathTool::GetRelativePath(GetDirectory(),filename,TRUE,FALSE);
-
-	BookmarkContainerType& bms = bookmarks_[name];
-	BookmarkContainerType::iterator it = std::find(bms.begin(),bms.end(),b);
-
-	if (it != bms.end())
-		bms.erase(it);
-
-	bms.push_back(b);
-
-	if (!bookmark_added_.empty()) {
-		const BookmarkEventArgs args(name,b);
-
-		using namespace std::placeholders;
-
-		std::for_each(bookmark_added_.begin(),bookmark_added_.end(),
-			std::bind(CallEventFunction,_1,this,args));
-	}
-}
-
-void CLaTeXProject::RemoveBookmark( const CString& filename, const CodeBookmark& b )
-{
-	const CString name = CPathTool::GetRelativePath(GetDirectory(),filename,TRUE,FALSE);
-	FileBookmarksContainerType::iterator it = bookmarks_.find(name);
-
-	if (it != bookmarks_.end()) 
-	{
-		BookmarkContainerType::iterator itb = std::find(it->second.begin(),it->second.end(),b);
-		
-		if (itb != it->second.end())
-			it->second.erase(itb);
-
-		if (it->second.empty())
-			bookmarks_.erase(it);
-
-		if (!bookmark_added_.empty()) {
-			const BookmarkEventArgs args(name, b);
-
-			using namespace std::placeholders;
-
-			std::for_each(bookmark_removed_.begin(),bookmark_removed_.end(),
-				std::bind(CallEventFunction,_1,this,args));
-		}
-	}
-}
-
-const CLaTeXProject::FileBookmarksContainerType& CLaTeXProject::GetAllBookmarks() const
-{
-	return bookmarks_;
-}
-
-int CLaTeXProject::FindBookmarksByName(const CString& SearchPattern, FileBookmarksContainerType& FoundBookmarks) const
-{
-	int nFound(0);
-
-	FoundBookmarks.clear();
-
-	for each (const auto& FileBMarks in bookmarks_)
-	{
-		for each (const CodeBookmark& BMark in FileBMarks.second)
-		{
-			if (BMark.HasName() && BMark.GetName().Find(SearchPattern) >= 0)
-			{
-				//Found one
-				FoundBookmarks[FileBMarks.first].push_back(BMark);
-				nFound++;
-			}
-		}
-	}
-
-	return nFound;
-}
-
-CodeBookmark* CLaTeXProject::GetBookmark(const CString& filename, int lineNumber)
-{
-	FileBookmarksContainerType::iterator it = bookmarks_.find(filename);
-	CodeBookmark* result = 0;
-
-	if (it != bookmarks_.end())
-	{
-		using namespace std::placeholders;
-
-		BookmarkContainerType::iterator it1 = std::find_if(it->second.begin(),it->second.end(),
-			std::bind(std::equal_to<int>(),std::bind(&CodeBookmark::GetLine,_1),lineNumber));
-
-		if (it1 != it->second.end())
-			result = &*it1;
-	}
-
-	return result;
-}
-
-bool CLaTeXProject::GetBookmarks( const CString& filename, BookmarkContainerType& bookmarks ) const
-{
-	bool result = false;
-	bookmarks.clear();
-
-	const CString name = CPathTool::GetRelativePath(GetDirectory(),filename,TRUE,FALSE);
-
-	FileBookmarksContainerType::const_iterator it = bookmarks_.find(name);
-
-	if (it != bookmarks_.end())
-	{
-		bookmarks = it->second;
-		result = true;
-	}
-
-	return result;
-}
-
-void CLaTeXProject::RemoveAllBookmarks( const CString& filename )
-{
-	const CString name = CPathTool::GetRelativePath(GetDirectory(),filename,TRUE,FALSE);
-	FileBookmarksContainerType::iterator it = bookmarks_.find(name);
-
-	if (it != bookmarks_.end()) 
-		bookmarks_.erase(it);
+	return bookmark_store_;
 }
 
 bool CLaTeXProject::GetFoldingPoints( const CString& filename, FoldingPointContainerType& points ) const

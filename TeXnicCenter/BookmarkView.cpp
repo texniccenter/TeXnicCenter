@@ -4,6 +4,7 @@
 #include "stdafx.h"
 
 #include <functional>
+#include <set>
 
 #include "resource.h"
 #include "BookmarkView.h"
@@ -13,13 +14,22 @@
 
 const UINT ListViewID = 1;
 
+namespace
+{
+	enum Column
+	{
+		NameColumn,
+		FileColumn,
+		LineColumn
+	};
+}
+
 // BookmarkView
 
 IMPLEMENT_DYNAMIC(BookmarkView, WorkspacePaneBase)
 
 BookmarkView::BookmarkView()
 {
-
 }
 
 BookmarkView::~BookmarkView()
@@ -32,7 +42,6 @@ BEGIN_MESSAGE_MAP(BookmarkView, WorkspacePaneBase)
 	ON_WM_SIZE()
 	ON_NOTIFY(NM_DBLCLK, ListViewID, &BookmarkView::OnNMDblClk)
 	ON_NOTIFY(LVN_ENDLABELEDIT, ListViewID, &BookmarkView::OnLvnEndEditLabel)
-	ON_NOTIFY(LVN_DELETEITEM, ListViewID, &BookmarkView::OnLvnDeleteItem)
 	ON_NOTIFY(LVN_KEYDOWN, ListViewID, &BookmarkView::OnLvnKeyDown)
 	ON_WM_SETFOCUS()
 END_MESSAGE_MAP()
@@ -40,22 +49,6 @@ END_MESSAGE_MAP()
 
 
 // BookmarkView message handlers
-
-int BookmarkView::CompareName(LPARAM l1, LPARAM l2)
-{
-	const CodeBookmark* b1 = reinterpret_cast<const CodeBookmark*>(l1);
-	const CodeBookmark* b2 = reinterpret_cast<const CodeBookmark*>(l2);
-
-	return b1->GetName().Compare(b2->GetName());
-}
-
-int BookmarkView::CompareLineNumber(LPARAM l1, LPARAM l2)
-{
-	const CodeBookmark* b1 = reinterpret_cast<const CodeBookmark*>(l1);
-	const CodeBookmark* b2 = reinterpret_cast<const CodeBookmark*>(l2);
-
-	return b1->GetLine() < b2->GetLine() ? -1 : b1->GetLine() > b2->GetLine() ? 1 : 0;
-}
 
 int BookmarkView::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
@@ -68,15 +61,15 @@ int BookmarkView::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	const DWORD style = LVS_EX_DOUBLEBUFFER|LVS_EX_FULLROWSELECT;
 	list_view_.SetExtendedStyle(style);
 
-	list_view_.InsertColumn(0,CString(MAKEINTRESOURCE(IDS_BOOKMARK)),0,200);
-	list_view_.InsertColumn(1,CString(MAKEINTRESOURCE(IDS_FILE)),0,350);
-	list_view_.InsertColumn(2,CString(MAKEINTRESOURCE(IDS_LINE)),LVCFMT_RIGHT,75);
-	
-	list_view_.SetColumnCompareFunction(0,CompareName);
-	list_view_.SetColumnCompareFunction(2,CompareLineNumber);
+	list_view_.InsertColumn(NameColumn,CString(MAKEINTRESOURCE(IDS_BOOKMARK)),0,275);
+	list_view_.InsertColumn(FileColumn,CString(MAKEINTRESOURCE(IDS_FILE)),0,125);
+	list_view_.InsertColumn(LineColumn,CString(MAKEINTRESOURCE(IDS_LINE)),LVCFMT_RIGHT,50);
 
-	toolbar_.Create(this);
-	toolbar_.LoadToolBar(IDR_BOOKMARK_VIEW);
+	using namespace std::placeholders;
+
+	list_view_.SetColumnCompareFunction(NameColumn,std::bind(&BookmarkView::CompareName,this,_1,_2));
+	list_view_.SetColumnCompareFunction(FileColumn,std::bind(&BookmarkView::CompareFile,this,_1,_2));
+	list_view_.SetColumnCompareFunction(LineColumn,std::bind(&BookmarkView::CompareLine,this,_1,_2));
 
 	::SetWindowTheme(list_view_,L"explorer",0);
 
@@ -86,148 +79,254 @@ int BookmarkView::OnCreate(LPCREATESTRUCT lpCreateStruct)
 void BookmarkView::OnSize(UINT nType, int cx, int cy)
 {
 	WorkspacePaneBase::OnSize(nType, cx, cy);
-	AdjustLayout(CRect(0,0,cx,cy));
+	list_view_.SetWindowPos(NULL, 0, 0, cx, cy, SWP_NOACTIVATE | SWP_NOZORDER);
 }
 
-void BookmarkView::AdjustLayout(const CRect& rect)
+BookmarkStore* BookmarkView::GetStore() const
 {
-	if (toolbar_ && list_view_)	{
-		CSize size(0,0);
-
-		if ((toolbar_.GetStyle() & WS_VISIBLE) == WS_VISIBLE) {
-			size = toolbar_.CalcFixedLayout(TRUE,TRUE);
-			toolbar_.SetWindowPos(0,rect.left,rect.top,
-				rect.right - rect.left,rect.top + size.cy,SWP_NOACTIVATE|SWP_NOZORDER);
-		}
-
-		const int y = rect.top + size.cy;
-		list_view_.SetWindowPos(0,rect.left,y,rect.right,rect.bottom - y,
-			SWP_NOACTIVATE|SWP_NOZORDER);
-	}
+	CLaTeXProject* p = static_cast<CLaTeXProject*>(GetProject());
+	return p ? &p->GetBookmarkStore() : 0;
 }
 
-//void BookmarkView::OnUpdate(CProjectView* /*sender*/, LPARAM lHint, LPVOID /*p*/)
-//{
-//	switch (lHint) {
-//		case COutputDoc::hintParsingFinished:
-//			case COutputDoc::typeCount
-//			OnParsingFinished();
-//			break;
-//	}
-//}
-
-void BookmarkView::Clear()
-{
-	if (list_view_.m_hWnd) list_view_.DeleteAllItems();
-}
-
-void BookmarkView::InsertBookmark(int index, const CString& filename, const CodeBookmark& b)
-{
-	CString text;
-
-	if (b.HasName())
-		text = b.GetName();
-	else
-		text.Format(IDS_UNNAMED_BOOKMARK_FORMAT,index + 1);
-
-	const int pos = list_view_.InsertItem(index,text);
-
-	list_view_.SetItemText(pos,1,filename);
-
-	text.Format(_T("%i"),b.GetLine() + 1);
-
-	list_view_.SetItemText(pos,2,text);
-	//TODO: Do not create a thing here. Just store 1 for actual name, and 0 for made-up name. Construct BMark later.
-	list_view_.SetItemData(pos,reinterpret_cast<DWORD_PTR>(new CodeBookmark(b)));
-}
-
-void BookmarkView::Populate()
-{
-	list_view_.SetRedraw(FALSE);
-	list_view_.DeleteAllItems();
-
-	typedef CLaTeXProject::FileBookmarksContainerType Container;
-	const Container& bookmarks = static_cast<CLaTeXProject*>(GetProject())->GetAllBookmarks();
-
-	int index = 0;
-
-	for (Container::const_iterator it = bookmarks.begin(); it != bookmarks.end(); ++it) {
-		const BookmarkContainerType& inner = it->second;
-
-		for (BookmarkContainerType::const_iterator it1 = inner.begin(); it1 != inner.end(); ++it1) {
-			InsertBookmark(index++,it->first,*it1);
-		}
-	}
-
-	list_view_.SetRedraw(TRUE);
-}
-
-void BookmarkView::OnBookmarkAdded(CLaTeXProject* /*sender*/, const BookmarkEventArgs& args)
-{
-	InsertBookmark(list_view_.GetItemCount(),args.GetFileName(),args.GetBookmark());
-}
-
-void BookmarkView::OnBookmarkRemoved(CLaTeXProject* /*sender*/, const BookmarkEventArgs& args)
-{
-	int index = FindBookmark(args.GetBookmark());
-
-	if (index != -1)
-		list_view_.DeleteItem(index);
-}
-
-//TODO: Add filename here. Just find the index, nothing else necessary, I think.
-int BookmarkView::FindBookmark(const CodeBookmark b, CodeBookmark** p)
-{
-	const int count = list_view_.GetItemCount();
-	int result = -1;
-
-	for (int i = 0; i < count && result == -1; ++i) {
-		CodeBookmark* data = reinterpret_cast<CodeBookmark*>(list_view_.GetItemData(i));
-
-		if (*data == b) {
-			result = i;
-
-			if (p)
-				*p = data;
-		}
-	}
-
-	return result;
-}
+#pragma region Project
 
 void BookmarkView::OnOpeningProject()
 {
-	using namespace std::placeholders;
-
-	CLaTeXProject* p = static_cast<CLaTeXProject*>(GetProject());
-
-	p->AddBookmarkAddedHandler(std::bind(&BookmarkView::OnBookmarkAdded,this,_1,_2));
-	p->AddBookmarkRemovedHandler(std::bind(&BookmarkView::OnBookmarkRemoved,this,_1,_2));
+	if (BookmarkStore* store = GetStore())
+		connection_ = store->Subscribe(std::bind(&BookmarkView::OnStoreEvent,this,std::placeholders::_1));
 
 	Populate();
 }
 
 void BookmarkView::OnClosingProject()
 {
-	using namespace std::placeholders;
+	connection_.Reset();
+	Clear();
+}
 
-	//CLaTeXProject* p = static_cast<CLaTeXProject*>(GetProject());
+void BookmarkView::Clear()
+{
+	// Called when the view is removed from the project
+	connection_.Reset();
 
-	//p->RemoveBookmarkAddedHandler(std::bind(&BookmarkView::OnBookmarkAdded,this,_1,_2));
-	//p->RemoveBookmarkRemovedHandler(std::bind(&BookmarkView::OnBookmarkRemoved,this,_1,_2));
+	if (list_view_.m_hWnd)
+		list_view_.DeleteAllItems();
+}
+
+#pragma endregion
+
+#pragma region Rows
+
+void BookmarkView::Populate()
+{
+	if (!list_view_.m_hWnd)
+		return;
+
+	list_view_.SetRedraw(FALSE);
+	list_view_.DeleteAllItems();
+
+	if (BookmarkStore* store = GetStore()) {
+		const std::vector<BookmarkId> ids = store->GetAll();
+
+		for (std::vector<BookmarkId>::const_iterator it = ids.begin(); it != ids.end(); ++it)
+			InsertRow(*it);
+	}
+
+	if (list_view_.IsSorted())
+		list_view_.Sort();
+
+	list_view_.SetRedraw(TRUE);
+}
+
+void BookmarkView::OnStoreEvent(const BookmarkStore::Event& e)
+{
+	if (!list_view_.m_hWnd)
+		return;
+
+	switch (e.Kind) {
+		case BookmarkStore::Added:
+			InsertRow(e.Id);
+			break;
+		case BookmarkStore::Removed:
+			{
+				const int index = FindRow(e.Id);
+
+				if (index != -1)
+					list_view_.DeleteItem(index);
+			}
+			break;
+		case BookmarkStore::Changed:
+			{
+				const int index = FindRow(e.Id);
+
+				if (index != -1)
+					UpdateRow(index);
+			}
+			break;
+		case BookmarkStore::FileReset:
+			if (e.Key.IsEmpty())
+				Populate();
+			else
+				RefreshFile(e.Key);
+			break;
+	}
+}
+
+void BookmarkView::RefreshFile(const CString& key)
+{
+	BookmarkStore* store = GetStore();
+
+	if (!store)
+		return;
+
+	const std::vector<BookmarkId> ids = store->GetBookmarks(key);
+	std::set<BookmarkId> missing(ids.begin(),ids.end());
+
+	list_view_.SetRedraw(FALSE);
+
+	for (int i = list_view_.GetItemCount() - 1; i >= 0; --i) {
+		const BookmarkId id = GetRowId(i);
+
+		if (!store->Find(id))
+			list_view_.DeleteItem(i);
+		else if (missing.erase(id))
+			UpdateRow(i);
+	}
+
+	for (std::set<BookmarkId>::const_iterator it = missing.begin(); it != missing.end(); ++it)
+		InsertRow(*it);
+
+	list_view_.SetRedraw(TRUE);
+}
+
+void BookmarkView::InsertRow(BookmarkId id)
+{
+	if (FindRow(id) != -1)
+		return;
+
+	const int index = list_view_.InsertItem(LVIF_PARAM|LVIF_TEXT,list_view_.GetItemCount(),
+		_T(""),0,0,0,static_cast<LPARAM>(id));
+
+	if (index != -1)
+		UpdateRow(index);
+}
+
+void BookmarkView::UpdateRow(int index)
+{
+	BookmarkStore* store = GetStore();
+	const BookmarkId id = GetRowId(index);
+	const BookmarkStore::Bookmark* b = store ? store->Find(id) : 0;
+
+	if (!b)
+		return;
+
+	list_view_.SetItemText(index,NameColumn,GetDisplayName(id));
+	list_view_.SetItemText(index,FileColumn,store->GetKey(id));
+
+	CString text;
+	text.Format(_T("%i"),store->GetLine(id) + 1);
+	list_view_.SetItemText(index,LineColumn,text);
+}
+
+const CString BookmarkView::GetDisplayName(BookmarkId id) const
+{
+	BookmarkStore* store = GetStore();
+	const BookmarkStore::Bookmark* b = store ? store->Find(id) : 0;
+	CString text;
+
+	if (b) {
+		if (!b->Name.IsEmpty())
+			text = b->Name;
+		else // Named when its file is opened
+			text.Format(IDS_BOOKMARK_LINE_FORMAT,store->GetLine(id) + 1);
+	}
+
+	return text;
+}
+
+int BookmarkView::FindRow(BookmarkId id) const
+{
+	LVFINDINFO info = {LVFI_PARAM};
+	info.lParam = static_cast<LPARAM>(id);
+
+	return list_view_.FindItem(&info);
+}
+
+BookmarkId BookmarkView::GetRowId(int index) const
+{
+	return static_cast<BookmarkId>(list_view_.GetItemData(index));
+}
+
+int BookmarkView::CompareName(LPARAM l1, LPARAM l2) const
+{
+	//Compare the names of the bookmarks
+	return GetDisplayName(static_cast<BookmarkId>(l1)).
+		CompareNoCase(GetDisplayName(static_cast<BookmarkId>(l2)));
+}
+
+int BookmarkView::CompareFile(LPARAM l1, LPARAM l2) const
+{
+	//Compare the file names of the bookmarks, relative paths
+	const int result = GetStore()->GetKey(static_cast<BookmarkId>(l1)).
+		CompareNoCase(GetStore()->GetKey(static_cast<BookmarkId>(l2)));
+
+	return result != 0 ? result : CompareLine(l1,l2);
+}
+
+int BookmarkView::CompareLine(LPARAM l1, LPARAM l2) const
+{
+	//Compare the line numbers of the bookmarks
+	const int a = GetStore()->GetLine(static_cast<BookmarkId>(l1));
+	const int b = GetStore()->GetLine(static_cast<BookmarkId>(l2));
+
+	return a < b ? -1 : a > b ? 1 : 0;
+}
+
+#pragma endregion
+
+#pragma region User actions
+
+void BookmarkView::OpenSelected()
+{
+	BookmarkStore* store = GetStore();
+	const int index = list_view_.GetNextItem(-1,LVNI_SELECTED|LVNI_ALL);
+
+	if (!store || index == -1)
+		return;
+
+	const BookmarkId id = GetRowId(index);
+	const CString path = store->ToAbsolute(store->GetKey(id));
+
+	// Opening the file might move the bookmark to the line its text is on
+	if (theApp.OpenLatexDocument(path) && store->Find(id))
+		theApp.OpenLatexDocument(path,FALSE,store->GetLine(id) + 1);
+}
+
+void BookmarkView::RemoveSelected()
+{
+	BookmarkStore* store = GetStore();
+
+	if (!store)
+		return;
+
+	std::vector<BookmarkId> ids;
+	int index = -1;
+
+	while ((index = list_view_.GetNextItem(index,LVNI_SELECTED|LVNI_ALL)) != -1)
+		ids.push_back(GetRowId(index));
+
+	list_view_.SetRedraw(FALSE);
+
+	// Rows go away through the store's notifications
+	for (std::vector<BookmarkId>::const_iterator it = ids.begin(); it != ids.end(); ++it)
+		store->Remove(*it);
+
+	list_view_.SetRedraw(TRUE);
 }
 
 void BookmarkView::OnNMDblClk(NMHDR* /*hdr*/, LRESULT*)
 {
-	const int index = list_view_.GetNextItem(-1,LVNI_SELECTED|LVNI_ALL);
-	
-	if (index != -1) {
-		const CString filename = list_view_.GetItemText(index,1);
-		const CString name = CPathTool::GetRelativePath(static_cast<CLaTeXProject*>(GetProject())->
-			GetDirectory(),filename,TRUE,FALSE);
-		
-		theApp.OpenLatexDocument(filename,FALSE,_ttoi(list_view_.GetItemText(index,2)));
-	}
+	OpenSelected();
 }
 
 void BookmarkView::OnLvnEndEditLabel(NMHDR* hdr, LRESULT* result)
@@ -235,30 +334,18 @@ void BookmarkView::OnLvnEndEditLabel(NMHDR* hdr, LRESULT* result)
 	NMLVDISPINFO* disp = reinterpret_cast<NMLVDISPINFO*>(hdr);
 
 	if (disp->item.pszText) {
-		CodeBookmark* b = reinterpret_cast<CodeBookmark*>(list_view_.GetItemData(disp->item.iItem));
-
-		LPCTSTR name = disp->item.pszText;
-		b->SetName(name);
-
-		b = static_cast<CLaTeXProject*>(GetProject())->GetBookmark(list_view_.GetItemText(disp->item.iItem,1),b->GetLine());
-
-		if (b)
-			b->SetName(name);
-
-		*result = 1;
+		if (BookmarkStore* store = GetStore())
+			store->Rename(GetRowId(disp->item.iItem),disp->item.pszText);
 	}
-}
 
-void BookmarkView::OnLvnDeleteItem(NMHDR* hdr, LRESULT*)
-{
-	NMLISTVIEW* nm = reinterpret_cast<NMLISTVIEW*>(hdr);
-	delete reinterpret_cast<CodeBookmark*>(list_view_.GetItemData(nm->iItem));
+	// The row shows the name the store keeps
+	*result = 0;
 }
 
 void BookmarkView::OnLvnKeyDown(NMHDR* hdr, LRESULT*)
 {
 	NMLVKEYDOWN * key = reinterpret_cast<NMLVKEYDOWN*>(hdr);
-	
+
 	switch (key->wVKey) {
 		case _T('A'):
 			if (::GetKeyState(VK_CONTROL) >> 15 & 1) {
@@ -274,34 +361,16 @@ void BookmarkView::OnLvnKeyDown(NMHDR* hdr, LRESULT*)
 			}
 			break;
 		case VK_DELETE:
-			list_view_.SetRedraw(FALSE);
-
-			if (list_view_.GetSelectedCount() == static_cast<UINT>(list_view_.GetItemCount()))
-				list_view_.DeleteAllItems();
-			else {
-				int index = -1;
-
-				while ((index = list_view_.GetNextItem(-1, LVNI_SELECTED | LVNI_ALL)) != -1)
-				{
-					//list_view_.DeleteItem(index);
-					CLaTeXProject* p = static_cast<CLaTeXProject*>(GetProject());
-					if (p)
-					{
-						CodeBookmark* data = reinterpret_cast<CodeBookmark*>(list_view_.GetItemData(index));
-						CString FName = list_view_.GetItemText(index, 1);
-						p->RemoveBookmark(FName, *data);
-					}
-				}
-			}
-
-			list_view_.SetRedraw(TRUE);
+			RemoveSelected();
 			break;
 	}
 }
 
+#pragma endregion
+
 BOOL BookmarkView::PreTranslateMessage( MSG* msg )
 {
-	BOOL handled = msg->message == WM_KEYDOWN && (msg->hwnd == list_view_.GetSafeHwnd() && msg->wParam != VK_ESCAPE || 
+	BOOL handled = msg->message == WM_KEYDOWN && (msg->hwnd == list_view_.GetSafeHwnd() && msg->wParam != VK_ESCAPE ||
 		::GetParent(msg->hwnd) == list_view_.GetSafeHwnd() && msg->wParam == VK_ESCAPE);
 
 	if (!handled)

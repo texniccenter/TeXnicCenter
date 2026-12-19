@@ -113,22 +113,27 @@ int COutputDoc::GetPreviewText(CString& PreviewText, CodeDocument* pPreviewDoc)
 		//Nothing has been selected.
 
 		//Do we have Preview-Bookmarks from before?
-		CLaTeXProject::FileBookmarksContainerType BMarkFiles;
-		const int nBookmarksFound = pProject->FindBookmarksByName(_T("TXCPreview"), BMarkFiles);
+		BookmarkStore& Store = pProject->GetBookmarkStore();
+		const std::vector<BookmarkId> BMarks = Store.FindByName(BookmarkStore::PreviewNamePattern);
 		//We are only interested if we found exactly 2 bookmarks in 1 file
-		if (nBookmarksFound == 2 && BMarkFiles.size() == 1)
+		if (BMarks.size() == 2 && Store.GetKey(BMarks[0]).CompareNoCase(Store.GetKey(BMarks[1])) == 0)
 		{
 			//Make sure the corresponding doc is open (possibly open it in background)
-			const auto& BMarks = *(BMarkFiles.begin());
-			CodeDocument* pBackgroundDoc = static_cast<CodeDocument*>(theApp.OpenLatexDocument(BMarks.first, FALSE, -1, FALSE, FALSE, TRUE));
+			CodeDocument* pBackgroundDoc = static_cast<CodeDocument*>(theApp.OpenLatexDocument(
+				Store.ToAbsolute(Store.GetKey(BMarks[0])), FALSE, -1, FALSE, FALSE, TRUE));
 			if (!pBackgroundDoc) return -1;
 
-			//Get the positions for these bookmarks
+			//Get the positions for these bookmarks.
+			// Opening the doc may have moved them, or merged them on one line.
+			const int nLine1 = Store.GetLine(BMarks[0]);
+			const int nLine2 = Store.GetLine(BMarks[1]);
+			if (nLine1 < 0 || nLine2 < 0) return 0;
+
 			CodeView* pBackgroundView = dynamic_cast<CodeView*>(pBackgroundDoc->GetView());
 			if (!pBackgroundView) return -1;
-			// - text area for preview
-			PreviewRange.first = pBackgroundView->GetCtrl().PositionFromLine(BMarks.second[0].GetLine());
-			PreviewRange.second = pBackgroundView->GetCtrl().GetLineEndPosition(BMarks.second[1].GetLine());
+			// - text area for preview: from the upper to the lower bookmark
+			PreviewRange.first = pBackgroundView->GetCtrl().PositionFromLine((std::min)(nLine1, nLine2));
+			PreviewRange.second = pBackgroundView->GetCtrl().GetLineEndPosition((std::max)(nLine1, nLine2));
 			pPreviewView = pBackgroundView;
 
 			//Re-activate this view, if we opened another one. TODO: Does this work and do we even want this?
@@ -157,26 +162,16 @@ int COutputDoc::GetPreviewText(CString& PreviewText, CodeDocument* pPreviewDoc)
 		if (EndLine - StartLine > 0)
 		{
 			//Multiple lines have been selected: (Re-)Define Preview-Bookmarks
-			//Do we have Preview-Bookmarks from before?
-			CLaTeXProject::FileBookmarksContainerType BMarkFiles;
-			pProject->FindBookmarksByName(_T("TXCPreview"), BMarkFiles);
-			//Delete found bookmarks; everything matching our search term will be deleted.
+			//Delete Preview-Bookmarks from before; everything matching our search term will be deleted.
 			// We will establish new bookmarks below.
-			for each (const auto& FileBMarks in BMarkFiles)
-			{
-				for each (const CodeBookmark& BMark in FileBMarks.second)
-				{
-					pProject->RemoveBookmark(FileBMarks.first, BMark);
-				}
-			}
+			BookmarkStore& Store = pProject->GetBookmarkStore();
+			const std::vector<BookmarkId> BMarks = Store.FindByName(BookmarkStore::PreviewNamePattern);
+			for (auto it = BMarks.begin(); it != BMarks.end(); ++it)
+				Store.Remove(*it);
 
-			//Create new bookmarks
-			CodeBookmark NewPreviewBMarkStart(StartLine);
-			NewPreviewBMarkStart.SetName(_T("TXCPreviewStart"));
-			CodeBookmark NewPreviewBMarkEnd(EndLine);
-			NewPreviewBMarkEnd.SetName(_T("TXCPreviewEnd"));
-			pProject->AddBookmark(pDoc->GetFilePath(), NewPreviewBMarkStart);
-			pProject->AddBookmark(pDoc->GetFilePath(), NewPreviewBMarkEnd);
+			//Create new bookmarks, such that they move with the text
+			pDoc->AddBookmark(StartLine, BookmarkStore::PreviewStartName);
+			pDoc->AddBookmark(EndLine, BookmarkStore::PreviewEndName);
 
 			//Text area for preview
 			PreviewRange.first = SCtrl.PositionFromLine(StartLine);

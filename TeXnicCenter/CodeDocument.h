@@ -1,8 +1,9 @@
 #pragma once
 #include <utility>
 #include <cstddef>
+#include <memory>
 
-#include "CodeBookmark.h"
+#include "FoldingPoint.h"
 #include "FileChangeWatcher.h"
 #include "Nullable.h"
 #include "textsource.h"
@@ -13,6 +14,7 @@ int FromScintillaMode(int m);
 
 class SpellerBackgroundThread;
 class TextDocument;
+class DocumentBookmarks;
 
 #pragma region Line ending detection helpers
 
@@ -67,6 +69,8 @@ class CodeDocument
 
 	/// Handle to the error marker or -1 if invalid
 	int error_marker_handle_;
+	/// The bookmarks of this document
+	std::unique_ptr<DocumentBookmarks> bookmarks_;
 	/// Specifies whether a BOM has been found while
 	/// opening the document or should be saved with it
 	bool use_bom_;
@@ -89,7 +93,9 @@ public:
 	enum Marker
 	{
 		Errormark,
-		Bookmark
+		Bookmark,
+		/// A bookmark that delimits the text of the preview
+		PreviewBookmark
 	};
 
 private:
@@ -151,9 +157,6 @@ protected:
 	virtual BOOL OnOpenDocument(LPCTSTR lpszPathName);
 	afx_msg void OnEditToggleBookmark();
 	afx_msg void OnEditClearAllBookmarks();
-	virtual void OnBookmarkAdded(const ::CodeBookmark& b);
-	virtual void OnBookmarkRemoved(const ::CodeBookmark& b);
-	virtual void OnRemovedAllBookmarks(void);
 	afx_msg void OnEditSplitParagraph();
 	afx_msg void OnEditJoinParagraph();
 	afx_msg void OnUpdateFileSaveAs(CCmdUI *pCmdUI);
@@ -175,27 +178,27 @@ public:
 	BOOL DoSave(LPCTSTR lpszPathName, BOOL bReplace = TRUE);
 
 	/**
-	 * @brief Removes all bookmarks that have been set.
-	 */
-	void RemoveAllBookmarks();
-
-	/**
 	 * @brief Sets or removes a bookmark on the specified @a line.
 	 */
 	void ToggleBookmark( int line );
 
 	/**
-	 * @brief Returns a container of CodeBookmarks that have been set for this 
-	 *        document.
+	 * @brief Sets a bookmark with an optional @a name on @a line. A bookmark
+	 *        already on that line is replaced. Without a name, the bookmark
+	 *        is named after the text of the line.
 	 */
-	const BookmarkContainerType GetBookmarks();
+	void AddBookmark(int line, LPCTSTR name = NULL);
 
 	/**
-	 * @brief Clears all the bookmarks and sets the ones from the range 
-			  specified by first last.
+	 * @brief Returns the bookmarks of this document.
 	 */
-	template<class I>
-	void SetBookmarks(I first, I last);	
+	DocumentBookmarks& GetDocumentBookmarks();
+
+	/**
+	 * @brief Connects the bookmarks of this document to the current project,
+	 *        e.g., after the project has been opened.
+	 */
+	void AttachBookmarks();
 
 	/**
 	 * @brief Indicates whether this document should be saved with BOM, invalid
@@ -329,15 +332,6 @@ public:
 	void UpdateReadOnlyFlag();
 	void UpdateTextBufferOnExternalChange();
 };
-
-template<class I>
-inline void CodeDocument::SetBookmarks(I first, I last)
-{
-	RemoveAllBookmarks();
-
-	for ( ; first != last; ++first)
-		GetView()->GetCtrl().MarkerAdd(first->GetLine(),Bookmark);
-}
 
 template<class I>
 inline void CodeDocument::SetFoldingPoints(I first, I last)

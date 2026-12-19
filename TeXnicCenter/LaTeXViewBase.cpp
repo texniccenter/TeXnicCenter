@@ -627,6 +627,9 @@ void LaTeXViewBase::OnSettingsChanged()
 	rCtrl.MarkerSetFore(CodeDocument::Bookmark, GetColor(COLORINDEX_BOOKMARK_FORE));
 	rCtrl.MarkerSetBack(CodeDocument::Bookmark, GetColor(COLORINDEX_BOOKMARK_BACK));
 
+	rCtrl.MarkerSetFore(CodeDocument::PreviewBookmark, GetColor(COLORINDEX_BOOKMARK_FORE));
+	rCtrl.MarkerSetBack(CodeDocument::PreviewBookmark, GetColor(COLORINDEX_BOOKMARK_BACK));
+
 	SetAStyle(STYLE_LINENUMBER, GetColor(COLORINDEX_LINENUMBERS_FORE), GetColor(COLORINDEX_LINENUMBERS_BACK));
 
 	rCtrl.IndicSetFore(0, GetColor(COLORINDEX_INDICATOR_SPELLING));

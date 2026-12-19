@@ -10,6 +10,7 @@
 #include "resource.h"
 #include "CodeDocument.h"
 #include "CodeView.h"
+#include "DocumentBookmarks.h"
 #include "gotodialog.h"
 #include "configuration.h"
 #include "CharType.h"
@@ -191,6 +192,8 @@ int CodeView::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	rCtrl.SetMarginSensitiveN(1, TRUE); // React on clicks
 	rCtrl.MarkerDefine(CodeDocument::Errormark, SC_MARK_ARROW);
 	rCtrl.MarkerDefine(CodeDocument::Bookmark, SC_MARK_SMALLRECT);
+	// Visually different: these bookmarks delimit the text of the preview
+	rCtrl.MarkerDefine(CodeDocument::PreviewBookmark, SC_MARK_CIRCLE);
 
 #pragma endregion
 
@@ -869,12 +872,12 @@ void CodeView::HardWrapRange( long s, long e )
 
 int CodeView::GetPreviousBookmark()
 {
-	return GetCtrl().MarkerPrevious(GetCurrentLine() - 1,1 << CodeDocument::Bookmark);
+	return GetCtrl().MarkerPrevious(GetCurrentLine() - 1,DocumentBookmarks::GetMarkerMask());
 }
 
 int CodeView::GetNextBookmark()
 {
-	return GetCtrl().MarkerNext(GetCurrentLine() + 1,1 << CodeDocument::Bookmark);
+	return GetCtrl().MarkerNext(GetCurrentLine() + 1,DocumentBookmarks::GetMarkerMask());
 }
 
 void CodeView::OnEditGotoNextBookmark()
@@ -903,7 +906,7 @@ void CodeView::OnUpdateEditGotoNextBookmark(CCmdUI *pCmdUI)
 
 void CodeView::OnUpdateEditClearAllBookmarks(CCmdUI *pCmdUI)
 {
-	pCmdUI->Enable(GetCtrl().MarkerNext(0,1 << CodeDocument::Bookmark) >= 0);
+	pCmdUI->Enable(GetCtrl().MarkerNext(0,DocumentBookmarks::GetMarkerMask()) >= 0);
 }
 
 void CodeView::DefineMarker(int marker, int markerType, COLORREF fore, COLORREF back)
@@ -1158,6 +1161,10 @@ void CodeView::OnModified(SCNotification* n)
 	if (n->linesAdded) {
 		// Number of lines changed, update margin's width
 		UpdateLineNumberMargin();
+
+		// Bookmark markers might have moved
+		if (CodeDocument* doc = GetDocument())
+			doc->GetDocumentBookmarks().OnLinesChanged();
 	}
 }
 

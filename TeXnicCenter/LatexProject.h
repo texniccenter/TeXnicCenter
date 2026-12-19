@@ -42,7 +42,8 @@
 #include "StructureTreeCtrl.h"
 #include "Project.h"
 #include "IProject.h"
-#include "BookmarkEventArgs.h"
+#include "BookmarkStore.h"
+#include "FoldingPoint.h"
 
 class CMainFrame;
 
@@ -50,15 +51,8 @@ class CLaTeXProject :
 			public CProject,
 			public CStructureParserHandler
 {
-	typedef std::function<void (CLaTeXProject*, const BookmarkEventArgs&)> LaTeXProjectEventFunctionType;
-	typedef std::vector<LaTeXProjectEventFunctionType> LaTeXProjectEventContainerType;
-	LaTeXProjectEventContainerType bookmark_added_, bookmark_removed_;
-
-public:
-	typedef std::map<CString,BookmarkContainerType> FileBookmarksContainerType;
-
-private:
-	FileBookmarksContainerType bookmarks_;
+	/// The bookmarks of all files of the project
+	BookmarkStore bookmark_store_;
 
 	typedef std::map<CString,FoldingPointContainerType> FileFoldingPointsContainerType;
 	FileFoldingPointsContainerType folding_points_;
@@ -260,11 +254,9 @@ public:
 	/** @see CStructureParserHandler::OnParsingFinished */
 	virtual void OnParsingFinished(BOOL bSuccess);
 
-	void AddBookmark(const CString& filename, const CodeBookmark& b);
-	void RemoveBookmark(const CString& filename, const CodeBookmark& b);
-	void RemoveAllBookmarks(const CString& filename);
+	/// Returns the bookmarks of all files of the project.
+	BookmarkStore& GetBookmarkStore();
 
-	bool GetBookmarks(const CString& filename, BookmarkContainerType& bookmarks) const;
 	bool GetFoldingPoints(const CString& filename, FoldingPointContainerType& points) const;
 
 	CString GetFullPath(const StructureItem& item) const;
@@ -347,32 +339,4 @@ public:
 	static const CString FormatRef(const StructureItem& item);
 	static const CString FormatPageRef(const StructureItem& item);
 	void SetFoldingPoints(const CString& filename, const FoldingPointContainerType& points);
-	const FileBookmarksContainerType& GetAllBookmarks() const;
-	int FindBookmarksByName(const CString& SearchPattern, FileBookmarksContainerType& FoundBookmarks) const;
-
-	template<class F>
-	void AddBookmarkAddedHandler(F func)
-	{
-		bookmark_added_.push_back(func);
-	}
-
-	template<class F>
-	void AddBookmarkRemovedHandler(F func)
-	{
-		bookmark_removed_.push_back(func);
-	}
-
-	template<class F>
-	void RemoveBookmarkAddedHandler(F func)
-	{
-		bookmark_added_.erase(std::find(bookmark_added_.begin(),bookmark_added_.end(),func),bookmark_added_.end());
-	}
-
-	template<class F>
-	void RemoveBookmarkRemovedHandler(F func)
-	{
-		bookmark_removed_.erase(std::find(bookmark_removed_.begin(),bookmark_removed_.end(),func),bookmark_removed_.end());
-	}
-
-	CodeBookmark* GetBookmark(const CString& filename, int lineNumber);
 };

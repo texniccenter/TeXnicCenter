@@ -5,7 +5,7 @@
 
 #include "ThemedCtrl.h"
 #include "DocumentTokenizer.h"
-#include "CodeBookmark.h"
+#include "FoldingPoint.h"
 
 class SpellerBackgroundThread;
 class CodeDocument;

@@ -12,7 +12,8 @@
 //
 // Generated from the TEXTINCLUDE 2 resource.
 //
-#include "afxres.h"
+#include "afxres.h"
+
 /////////////////////////////////////////////////////////////////////////////
 #undef APSTUDIO_READONLY_SYMBOLS
 
@@ -111,8 +112,6 @@ IDR_STRUCTURE           BITMAP                  "res\\structuretoolbar.bmp"
 IDR_BIB_SEARCH          BITMAP                  "res\\bibtoolbar.bmp"
 
 IDB_WIZARD              BITMAP                  "res\\wizard.bmp"
-
-IDR_BOOKMARK_VIEW       BITMAP                  "res\\bookmark view toolbar.bmp"
 
 IDB_LIGHTBULB           BITMAP                  "res\\Lightbulb.bmp"
 
@@ -792,12 +791,6 @@ BEGIN
     BUTTON      ID_SEARCH_EDIT
     BUTTON      ID_START_SEARCH
     BUTTON      ID_CLEAR_SEARCH
-END
-
-IDR_BOOKMARK_VIEW TOOLBAR 16, 16
-BEGIN
-    BUTTON      ID_BUTTON38599
-    BUTTON      ID_BUTTON38600
 END
 
 #endif    // Neutral resources
@@ -3916,7 +3909,7 @@ END
 STRINGTABLE
 BEGIN
     IDB_BUILD_ANIMATION     "     "
-    IDS_UNNAMED_BOOKMARK_FORMAT "Lesezeichen%i"
+    IDS_BOOKMARK_LINE_FORMAT "Zeile %i"
     STE_ALL_FILES_FILTER    "Alle Dateien (*.*)|*.*||"
     STE_APPENDIX            "Anhang"
     STE_BIB_FILES           "BibTeX-Dateien"
@@ -8066,7 +8059,6 @@ END
 STRINGTABLE
 BEGIN
     STE_TB_MAINFRAME        "Standard"
-    IDS_LINE_NUMBER         "Line Number"
     IDS_EDIT_TEXT_NOT_FOUND "Cannot find string""%s"""
     IDS_DO_NOT_SAVE         "Do &not save"
     IDS_BIBTEX_RESULT       "BibTeX-Result: %i Error(s), %i Warning(s)"
@@ -8079,7 +8071,7 @@ BEGIN
     IDS_ERROR_LIST_ERRORS   "%u Errors"
     IDS_ERROR_LIST_WARNINGS "%u Warnings"
     IDS_ERROR_LIST_BAD_BOXES "%u Bad Boxes"
-    IDS_LINE                "Line Number"
+    IDS_LINE                "Line"
     IDS_DESCRIPTION         "Description"
 END
 
@@ -8176,7 +8168,7 @@ END
 STRINGTABLE
 BEGIN
     IDB_BUILD_ANIMATION     "     "
-    IDS_UNNAMED_BOOKMARK_FORMAT "Bookmark%i"
+    IDS_BOOKMARK_LINE_FORMAT "Line %i"
     STE_ALL_FILES_FILTER    "All Files (*.*)|*.*||"
     STE_APPENDIX            "Appendix"
     STE_BIB_FILES           "BibTeX files"
@@ -9646,7 +9638,8 @@ LANGUAGE LANG_GERMAN, SUBLANG_GERMAN
 #include "res\\TeXnicCenter.rc2"  // Nicht mit Microsoft Visual C++ bearbeitete Ressourcen
 #include "l.deu\\afxres.rc"          // Standardkomponenten
 #include "l.deu\\afxprint.rc"        // Ressourcen für Drucken/Seitenansicht
-#endif
+#endif
+
 /////////////////////////////////////////////////////////////////////////////
 #endif    // not APSTUDIO_INVOKED
 
