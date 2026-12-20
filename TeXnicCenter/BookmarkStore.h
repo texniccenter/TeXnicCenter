@@ -13,12 +13,11 @@ class CIniFile;
 typedef unsigned int BookmarkId;
 
 
-/**
-@brief An open document that shows the bookmarks of its file as editor markers.
+/** An open document that shows the bookmarks of its file as editor markers.
 
-While a file is attached to the store, the store passes every change of the file's
-bookmarks on to this interface, and asks it for the live line of a bookmark,
-i.e., its line in the possibly unsaved text. See DocumentBookmarks.
+	While a file is attached to the store, the store passes every change of the file's
+	bookmarks on to this interface, and asks it for the live line of a bookmark,
+	i.e., its line in the possibly unsaved text. @see DocumentBookmarks.
 */
 class IBookmarkLiveSource
 {
@@ -45,17 +44,16 @@ public:
 };
 
 
-/**
-@brief Holds the bookmarks of all files of a project.
+/** Holds the bookmarks of all files of a project.
 
-All changes of bookmarks go through this class, whether the file is open or not.
+	All changes of bookmarks go through this class, whether the file is open or not.
 
-We identify files by their path relative to the project directory (the key),
-such that a project can be moved on disk. Keys are compared without regard to case.
+	We identify files by their path relative to the project directory (the key),
+	such that a project can be moved on disk. Keys are compared without regard to case.
 
-Each bookmark has a saved line, i.e., its line in the file as it was saved the last time,
-and a snippet of the text of this line and of the next line. The snippets allow us
-to find the line again after the file has been changed elsewhere.
+	Each bookmark has a saved line, i.e., its line in the file as it was saved the last time,
+	and a snippet of the text of this line and of the next line. The snippets allow us
+	to find the line again after the file has been changed elsewhere.
 */
 class BookmarkStore
 {
@@ -169,11 +167,10 @@ public:
 	///Returns the key of the file of the bookmark, or an empty string.
 	const CString GetKey(BookmarkId Id) const;
 
-	/**
-	@brief Returns the current line of the bookmark.
+	/** Returns the current line of the bookmark.
 
-	This is the live line if the file is attached, otherwise the saved line.
-	Returns -1 if there is no such bookmark.
+		This is the live line if the file is attached, otherwise the saved line.
+		Returns -1 if there is no such bookmark.
 	*/
 	int GetLine(BookmarkId Id) const;
 
@@ -183,14 +180,13 @@ public:
 	///Returns the bookmarks whose name contains the pattern.
 	const std::vector<BookmarkId> FindByName(const CString& Pattern) const;
 
-	/**
-	@brief Returns the bookmark that follows the given position, or 0 if there are no bookmarks.
+	/** Returns the bookmark that follows the given position, or 0 if there are no bookmarks.
 
-	Bookmarks are ordered by the keys of their files, without regard to case, and then by their current lines,
-	as in the Bookmarks view. After the last bookmark, we wrap around to the first one.
-	An empty key is a position before all bookmarks.
+		Bookmarks are ordered by the keys of their files, without regard to case, and then by their current lines,
+		as in the Bookmarks view. After the last bookmark, we wrap around to the first one.
+		An empty key is a position before all bookmarks.
 
-	@param Line The current line.
+		@param Line The current line.
 	*/
 	BookmarkId GetNext(const CString& Key, int Line) const;
 
@@ -202,13 +198,12 @@ public:
 
 	#pragma region Changes
 
-	/**
-	@brief Adds a bookmark to the file.
+	/** Adds a bookmark to the file.
 
-	A bookmark on the same line is removed first: there is only one bookmark per line.
+		A bookmark on the same line is removed first: there is only one bookmark per line.
 
-	@param Line The current line.
-	@return The identifier of the new bookmark.
+		@param Line The current line.
+		@return The identifier of the new bookmark.
 	*/
 	BookmarkId Add(const CString& Key, int Line, const CString& Name);
 
@@ -240,12 +235,11 @@ public:
 
 	#pragma region Persistence
 
-	/**
-	@brief Writes the bookmarks to a section of the ini file.
+	/** Writes the bookmarks to a section of the ini file.
 
-	We write one value per bookmark: path, line, name, text and next text, separated by tabs.
-	A tab cannot occur in any of these: file names cannot contain control characters,
-	and we replace them in names and snippets.
+		We write one value per bookmark: path, line, name, text and next text, separated by tabs.
+		A tab cannot occur in any of these: file names cannot contain control characters,
+		and we replace them in names and snippets.
 	*/
 	void Write(CIniFile& Ini, LPCTSTR Section) const;
 

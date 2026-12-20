@@ -67,18 +67,6 @@ class CodeDocument
 {
 	DECLARE_DYNAMIC(CodeDocument)
 
-	/// Handle to the error marker or -1 if invalid
-	int error_marker_handle_;
-	/// The bookmarks of this document
-	std::unique_ptr<DocumentBookmarks> bookmarks_;
-	/// Specifies whether a BOM has been found while
-	/// opening the document or should be saved with it
-	bool use_bom_;
-
-	CSemaphore semaphore_;
-	Nullable<int> EOL_mode_;
-	bool save_copy_;
-
 public:
 	enum Encoding
 	{
@@ -176,27 +164,20 @@ public:
 
 	BOOL DoSave(LPCTSTR lpszPathName, BOOL bReplace = TRUE);
 
-	/**
-	 * @brief Sets or removes a bookmark on the specified @a line.
-	 */
+	///Sets or removes a bookmark on the specified @a line.
 	void ToggleBookmark( int line );
 
-	/**
-	 * @brief Sets a bookmark with an optional @a name on @a line. A bookmark
-	 *        already on that line is replaced. Without a name, the bookmark
-	 *        is named after the text of the line.
+	/** Sets a bookmark with an optional @a name on @a line.
+		
+		A bookmark already on that line is replaced.
+		Without a name, the bookmark is named after the text of the line.
 	 */
 	void AddBookmark(int line, LPCTSTR name = NULL);
 
-	/**
-	 * @brief Returns the bookmarks of this document.
-	 */
+	///Returns the bookmarks of this document.
 	DocumentBookmarks& GetDocumentBookmarks();
 
-	/**
-	 * @brief Connects the bookmarks of this document to the current project,
-	 *        e.g., after the project has been opened.
-	 */
+	///Connects the bookmarks of this document to the current project, e.g., after the project has been opened.
 	void AttachBookmarks();
 
 	/**
@@ -276,6 +257,20 @@ private:
 	int current_line_;
 	CString line_;
 	bool surpressModifiedChange_;
+
+	/// Handle to the error marker or -1 if invalid
+	int error_marker_handle_;
+
+	/// The bookmarks of this document
+	std::unique_ptr<DocumentBookmarks> DocBookmarks;
+	
+	/// Specifies whether a BOM has been found while
+	/// opening the document or should be saved with it
+	bool use_bom_;
+
+	CSemaphore semaphore_;
+	Nullable<int> EOL_mode_;
+	bool save_copy_;
 };
 
 class TextDocument

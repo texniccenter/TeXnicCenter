@@ -9,16 +9,15 @@
 class CodeDocument;
 
 
-/**
-@brief Shows the bookmarks of an open CodeDocument as editor markers
-and connects them to the BookmarkStore of the project.
+/** Shows the bookmarks of an open CodeDocument as editor markers
+	and connects them to the BookmarkStore of the project.
 
-While the document is attached, the editor markers carry the live lines of the bookmarks.
-The saved lines in the store change only when the document is saved (CheckIn).
-Hence, closing a document without saving keeps bookmark positions that match the file on disk.
+	While the document is attached, the editor markers carry the live lines of the bookmarks.
+	The saved lines in the store change only when the document is saved (CheckIn).
+	Hence, closing a document without saving keeps bookmark positions that match the file on disk.
 
-Without a project, or for a document that has never been saved, bookmarks are plain editor markers.
-They become bookmarks of the store as soon as the document is attached.
+	Without a project, or for a document that has never been saved, bookmarks are plain editor markers.
+	They become bookmarks of the store as soon as the document is attached.
 */
 class DocumentBookmarks : public IBookmarkLiveSource
 {
@@ -33,13 +32,12 @@ private:
 
 //Methods
 public:
-	/**
-	@brief Attaches the document to the store of the current project.
+	/** Attaches the document to the store of the current project.
 
-	We place the bookmarks of the file on the lines that match their text best,
-	and we name unnamed bookmarks. Existing plain markers become bookmarks.
+		We place the bookmarks of the file on the lines that match their text best,
+		and we name unnamed bookmarks. Existing plain markers become bookmarks.
 
-	@param Path The absolute path of the document's file.
+		@param Path The absolute path of the document's file.
 	*/
 	void Attach(const CString& Path);
 
@@ -48,11 +46,10 @@ public:
 
 	bool IsAttached() const;
 
-	/**
-	@brief The document has been saved: the live lines become the saved lines.
+	/** The document has been saved: the live lines become the saved lines.
 
-	@param Path The absolute path of the saved file. If it differs from the current one,
-	the bookmarks move along (Save As).
+		@param Path The absolute path of the saved file. If it differs from the current one,
+		the bookmarks move along (Save As).
 	*/
 	void CheckIn(const CString& Path);
 

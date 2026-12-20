@@ -5,12 +5,11 @@
 #include "SortListCtrl.h"
 #include "WorkspacePaneBase.h"
 
-/**
- * @brief Represents a view that displays all the bookmarks within a project.
- *
- * Each row stores only the identifier of its bookmark; everything shown is
- * read from the project's \ref BookmarkStore.
- */
+/** Represents a view that displays all the bookmarks within a project.
+
+	Each row stores only the identifier of its bookmark; everything shown is
+	read from the project's \ref BookmarkStore.
+*/
 class BookmarkView :
 	public WorkspacePaneBase,
 	public CProjectView

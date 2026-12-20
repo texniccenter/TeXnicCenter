@@ -204,7 +204,7 @@ void DocumentBookmarks::Detach()
 {
 	if (!pStore) return;
 
-	KeepUnsavedPositions();
+	//KeepUnsavedPositions();
 
 	if (CScintillaCtrl* pCtrl = GetCtrl())
 	{

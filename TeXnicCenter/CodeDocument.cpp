@@ -492,19 +492,18 @@ CodeDocument::CodeDocument()
 , save_copy_(false)
 , surpressModifiedChange_(false)
 {
-	bookmarks_.reset(new DocumentBookmarks(*this));
+	DocBookmarks.reset(new DocumentBookmarks(*this));
 }
 
 BOOL CodeDocument::OnNewDocument()
 {
-	if (!CScintillaDoc::OnNewDocument())
-		return FALSE;
+	if (!CScintillaDoc::OnNewDocument()) return FALSE;
 
-	// *
-	if (m_strPathName.IsEmpty())
-		m_strPathName = m_strTitle;
+	if (m_strPathName.IsEmpty()) m_strPathName = m_strTitle;
 
 	GetView()->GetCtrl().SetEOLMode(ToScintillaMode(CConfiguration::GetInstance()->m_nStandardFileFormat));
+
+	//DocBookmarks->Attach(m_strPathName);
 
 	return TRUE;
 }
@@ -841,7 +840,7 @@ BOOL CodeDocument::OnOpenDocument(LPCTSTR lpszPathName)
 	::SHAddToRecentDocs(SHARD_PATH, lpszPathName);
 
 	// Restore the bookmarks, if any. The path name is set later.
-	bookmarks_->Attach(lpszPathName);
+	DocBookmarks->Attach(lpszPathName);
 
 	if (CLaTeXProject* p = theApp.GetProject()) {
 		FoldingPointContainerType points;
@@ -862,24 +861,23 @@ void CodeDocument::OnEditToggleBookmark()
 
 void CodeDocument::ToggleBookmark( int line )
 {
-	bookmarks_->Toggle(line);
+	DocBookmarks->Toggle(line);
 }
 
 void CodeDocument::AddBookmark(int line, LPCTSTR name)
 {
-	bookmarks_->Add(line,name);
+	DocBookmarks->Add(line,name);
 }
 
 DocumentBookmarks& CodeDocument::GetDocumentBookmarks()
 {
-	return *bookmarks_;
+	return *DocBookmarks;
 }
 
 void CodeDocument::AttachBookmarks()
 {
 	// Untitled documents have no file path yet
-	if (!GetFilePath().IsEmpty())
-		bookmarks_->Attach(GetFilePath());
+	if (!GetFilePath().IsEmpty()) DocBookmarks->Attach(GetFilePath());
 }
 
 void CodeDocument::SetEncoding(Encoding e)
@@ -1242,7 +1240,7 @@ const FoldingPointContainerType CodeDocument::GetFoldingPoints( bool contracted 
 
 void CodeDocument::OnCloseDocument()
 {
-	bookmarks_->Detach();
+	DocBookmarks->Detach();
 
 	if (GetView()) { // Is the view attached?
 		if (CLaTeXProject* p = theApp.GetProject())
@@ -1345,7 +1343,7 @@ void CodeDocument::UpdateTextBufferOnExternalChange()
 	if (nResult == IDYES) {
 		// Loading moves the markers around: detach, which keeps the saved
 		// bookmarks, and attach again, which finds their lines in the new text
-		bookmarks_->Detach();
+		DocBookmarks->Detach();
 		DWORD dwResult = LoadFile(GetPathName());
 		AttachBookmarks();
 
@@ -1365,7 +1363,7 @@ void CodeDocument::UpdateTextBufferOnExternalChange()
 
 void CodeDocument::DeleteContents()
 {
-	bookmarks_->Detach();
+	DocBookmarks->Detach();
 	SetFilePath(NULL);
 
 	if (CScintillaView* v = GetView())
@@ -1424,7 +1422,7 @@ BOOL CodeDocument::OnSaveDocument(LPCTSTR lpszPathName)
 		// The file on disk now matches the text: the bookmark positions
 		// become the saved ones. A copy leaves this document's file as it is.
 		if (!save_copy)
-			bookmarks_->CheckIn(lpszPathName);
+			DocBookmarks->CheckIn(lpszPathName);
 
 		theApp.m_pMainWnd->SendMessage(WM_COMMAND,ID_DOCUMENT_SAVED);
 	}
