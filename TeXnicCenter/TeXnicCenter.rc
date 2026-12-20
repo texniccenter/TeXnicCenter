@@ -12,8 +12,7 @@
 //
 // Generated from the TEXTINCLUDE 2 resource.
 //
-#include "afxres.h"
-
+#include "afxres.h"
 /////////////////////////////////////////////////////////////////////////////
 #undef APSTUDIO_READONLY_SYMBOLS
 
@@ -132,7 +131,6 @@ BEGIN
     "Q",            ID_EDIT_BLOCKCOMMENT_INSERT, VIRTKEY, CONTROL, NOINVERT
     "W",            ID_EDIT_BLOCKCOMMENT_REMOVE, VIRTKEY, CONTROL, NOINVERT
     "Q",            ID_EDIT_BLOCKCOMMENT_TOOGLE, VIRTKEY, ALT, NOINVERT
-    VK_F2,          ID_EDIT_CLEAR_ALL_BOOKMARKS, VIRTKEY, SHIFT, CONTROL, NOINVERT
     "C",            ID_EDIT_COPY,           VIRTKEY, CONTROL, NOINVERT
     VK_INSERT,      ID_EDIT_COPY,           VIRTKEY, CONTROL, NOINVERT
     "X",            ID_EDIT_CUT,            VIRTKEY, CONTROL, NOINVERT
@@ -288,7 +286,6 @@ BEGIN
     BUTTON      ID_EDIT_TOGGLE_BOOKMARK
     BUTTON      ID_EDIT_GOTO_NEXT_BOOKMARK
     BUTTON      ID_EDIT_GOTO_PREV_BOOKMARK
-    BUTTON      ID_EDIT_CLEAR_ALL_BOOKMARKS
     SEPARATOR
     BUTTON      ID_EDIT_FIND_IN_FILES
     SEPARATOR
@@ -2191,7 +2188,6 @@ BEGIN
         MENUITEM "Lesezeichen setzen/entfernen", ID_EDIT_TOGGLE_BOOKMARK
         MENUITEM "Gehe zu nächstem Lesezeichen", ID_EDIT_GOTO_NEXT_BOOKMARK
         MENUITEM "Gehe zu vorherigem Lesezeichen", ID_EDIT_GOTO_PREV_BOOKMARK
-        MENUITEM "Alle Lesezeichen entfernen",  ID_EDIT_CLEAR_ALL_BOOKMARKS
     END
 END
 
@@ -2487,13 +2483,9 @@ BEGIN
         MENUITEM "Inkrementelle Suche (&vorwärts)", ID_EDIT_FIND_INCREMENTAL_FORWARD
         MENUITEM "Inkrementelle Suche (rü&ckwärts)", ID_EDIT_FIND_INCREMENTAL_BACKWARD
         MENUITEM SEPARATOR
-        POPUP "Lesezeichen"
-        BEGIN
-            MENUITEM "Lesezeichen setzen/entfernen", ID_EDIT_TOGGLE_BOOKMARK
-            MENUITEM "Gehe zu nächstem Lesezeichen", ID_EDIT_GOTO_NEXT_BOOKMARK
-            MENUITEM "Gehe zu vorherigem Lesezeichen", ID_EDIT_GOTO_PREV_BOOKMARK
-            MENUITEM "Alle Lesezeichen entfernen",  ID_EDIT_CLEAR_ALL_BOOKMARKS
-        END
+        MENUITEM "Lesezeichen setzen/entfernen", ID_EDIT_TOGGLE_BOOKMARK
+        MENUITEM "Gehe zu nächstem Lesezeichen", ID_EDIT_GOTO_NEXT_BOOKMARK
+        MENUITEM "Gehe zu vorherigem Lesezeichen", ID_EDIT_GOTO_PREV_BOOKMARK
         MENUITEM SEPARATOR
         MENUITEM "Gehe zur letzten Änderung",   ID_EDIT_GOTO_LAST_CHANGE
         MENUITEM "&Gehe zu...",                 ID_EDIT_GOTO
@@ -4825,8 +4817,6 @@ BEGIN
                             "Entfernt die %-Kommentarzeichen am Anfang jeder selektierten Zeile.\nBlockkommentar entfernen"
     ID_EDIT_BLOCKCOMMENT_TOOGLE 
                             "Wechselt den Kommentarstatus aller selektierten Zeilen.\nBlockkommentar wechseln"
-    ID_EDIT_CLEAR_ALL_BOOKMARKS 
-                            "Entfernt alle Lesezeichen\nAlle Lesezeichen entfernen"
     ID_EDIT_DELETE          "Löscht die Markierung.\nLöschen"
     ID_EDIT_DELETE_LINE     "Löscht die aktuelle Zeile."
     ID_EDIT_FIND_IN_FILES   "Sucht eine Zeichenfolge in mehreren Dateien\nSuchen in Dateien"
@@ -6602,7 +6592,6 @@ BEGIN
         MENUITEM "Toggle Bookmark",             ID_EDIT_TOGGLE_BOOKMARK
         MENUITEM "Go to next Bookmark",         ID_EDIT_GOTO_NEXT_BOOKMARK
         MENUITEM "Go to previous Bookmark",     ID_EDIT_GOTO_PREV_BOOKMARK
-        MENUITEM "Remove all Bookmarks",        ID_EDIT_CLEAR_ALL_BOOKMARKS
     END
 END
 
@@ -6865,13 +6854,9 @@ BEGIN
         MENUITEM "Find incremental (up)",       ID_EDIT_FIND_INCREMENTAL_FORWARD
         MENUITEM "Find incremental (down)",     ID_EDIT_FIND_INCREMENTAL_BACKWARD
         MENUITEM SEPARATOR
-        POPUP "Bookmarks"
-        BEGIN
-            MENUITEM "Toggle Bookmark",             ID_EDIT_TOGGLE_BOOKMARK
-            MENUITEM "Next Bookmark",               ID_EDIT_GOTO_NEXT_BOOKMARK
-            MENUITEM "Previous Bookmark",           ID_EDIT_GOTO_PREV_BOOKMARK
-            MENUITEM "Remove all Bookmarks",        ID_EDIT_CLEAR_ALL_BOOKMARKS
-        END
+        MENUITEM "Toggle Bookmark",             ID_EDIT_TOGGLE_BOOKMARK
+        MENUITEM "Next Bookmark",               ID_EDIT_GOTO_NEXT_BOOKMARK
+        MENUITEM "Previous Bookmark",           ID_EDIT_GOTO_PREV_BOOKMARK
         MENUITEM SEPARATOR
         MENUITEM "Go to last Change",           ID_EDIT_GOTO_LAST_CHANGE
         MENUITEM "&Go to...",                   ID_EDIT_GOTO
@@ -8687,7 +8672,6 @@ BEGIN
                             "Removes all %-Signs at the beginning of each selected line.\nRemove Block Comment"
     ID_EDIT_BLOCKCOMMENT_TOOGLE 
                             "Toggles the comment status of all selected lines.\nToggle Block Comment"
-    ID_EDIT_CLEAR_ALL_BOOKMARKS "Removes all bookmarks\nRemove all Bookmarks"
     ID_EDIT_DELETE          "Deletes the current selection\nDelete"
     ID_EDIT_DELETE_LINE     "Deletes the current line."
     ID_EDIT_FIND_IN_FILES   "Looks for a string in a set of files\nFind in Files"
@@ -9638,8 +9622,7 @@ LANGUAGE LANG_GERMAN, SUBLANG_GERMAN
 #include "res\\TeXnicCenter.rc2"  // Nicht mit Microsoft Visual C++ bearbeitete Ressourcen
 #include "l.deu\\afxres.rc"          // Standardkomponenten
 #include "l.deu\\afxprint.rc"        // Ressourcen für Drucken/Seitenansicht
-#endif
-
+#endif
 /////////////////////////////////////////////////////////////////////////////
 #endif    // not APSTUDIO_INVOKED
 

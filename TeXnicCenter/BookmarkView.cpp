@@ -292,18 +292,13 @@ int BookmarkView::CompareLine(LPARAM l1, LPARAM l2) const
 
 void BookmarkView::OpenSelected()
 {
-	BookmarkStore* store = GetStore();
+	CLaTeXProject* p = static_cast<CLaTeXProject*>(GetProject());
 	const int index = list_view_.GetNextItem(-1,LVNI_SELECTED|LVNI_ALL);
 
-	if (!store || index == -1)
+	if (!p || index == -1)
 		return;
 
-	const BookmarkId id = GetRowId(index);
-	const CString path = store->ToAbsolute(store->GetKey(id));
-
-	// Opening the file might move the bookmark to the line its text is on
-	if (theApp.OpenLatexDocument(path) && store->Find(id))
-		theApp.OpenLatexDocument(path,FALSE,store->GetLine(id) + 1);
+	p->GoToBookmark(GetRowId(index));
 }
 
 void BookmarkView::RemoveSelected()

@@ -572,7 +572,7 @@ void CLaTeXProject::SerializeSession(CIniFile &ini, BOOL bWrite)
 
 #pragma region Bookmarks
 
-		bookmark_store_.Write(ini,BookmarksKey);
+		Bookmarks.Write(ini,BookmarksKey);
 
 #pragma endregion
 
@@ -616,7 +616,7 @@ void CLaTeXProject::SerializeSession(CIniFile &ini, BOOL bWrite)
 
 		// Restore the bookmarks before the documents are opened,
 		// otherwise the bookmarks will not be visible
-		bookmark_store_.Read(ini,BookmarksKey);
+		Bookmarks.Read(ini,BookmarksKey);
 
 #pragma endregion
 
@@ -1262,7 +1262,19 @@ const CString CLaTeXProject::GetIgnoredWordsFileName() const
 
 BookmarkStore& CLaTeXProject::GetBookmarkStore()
 {
-	return bookmark_store_;
+	return Bookmarks;
+}
+
+void CLaTeXProject::GoToBookmark(BookmarkId id)
+{
+	if (!Bookmarks.Find(id))
+		return;
+
+	const CString path = Bookmarks.ToAbsolute(Bookmarks.GetKey(id));
+
+	// Opening the file might move the bookmark to the line its text is on
+	if (theApp.OpenLatexDocument(path) && Bookmarks.Find(id))
+		theApp.OpenLatexDocument(path,FALSE,Bookmarks.GetLine(id) + 1);
 }
 
 bool CLaTeXProject::GetFoldingPoints( const CString& filename, FoldingPointContainerType& points ) const

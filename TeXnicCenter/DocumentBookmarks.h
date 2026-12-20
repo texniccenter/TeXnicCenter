@@ -70,9 +70,6 @@ public:
 	///Without a name, the bookmark is named after the text of the line.
 	void Add(int Line, LPCTSTR Name = NULL);
 
-	///Removes all bookmarks of the document.
-	void RemoveAll();
-
 	///Returns the mask of the markers of bookmarks.
 	static int GetMarkerMask();
 

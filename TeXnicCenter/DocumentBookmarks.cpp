@@ -398,19 +398,6 @@ void DocumentBookmarks::Add(int Line, LPCTSTR Name)
 	}
 }
 
-void DocumentBookmarks::RemoveAll()
-{
-	if (pStore)
-	{
-		pStore->RemoveAll(Key);
-	}
-	else if (CScintillaCtrl* pCtrl = GetCtrl())
-	{
-		pCtrl->MarkerDeleteAll(CodeDocument::Bookmark);
-		pCtrl->MarkerDeleteAll(CodeDocument::PreviewBookmark);
-	}
-}
-
 #pragma endregion
 
 

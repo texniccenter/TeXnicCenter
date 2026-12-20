@@ -3,6 +3,9 @@
 #include "LatexProject.h"
 #include "TeXnicCenter.h"
 
+#include <algorithm>
+#include <utility>
+
 
 namespace
 {
@@ -300,6 +303,55 @@ const std::vector<BookmarkId> BookmarkStore::FindByName(const CString& Pattern) 
 			if (b->Name.Find(Pattern) >= 0) Result.push_back(b->Id);
 		}
 	}
+
+	return Result;
+}
+
+BookmarkId BookmarkStore::GetNext(const CString& Key, int Line) const
+{
+	return FindNeighbor(Key, Line, true);
+}
+
+BookmarkId BookmarkStore::GetPrevious(const CString& Key, int Line) const
+{
+	return FindNeighbor(Key, Line, false);
+}
+
+BookmarkId BookmarkStore::FindNeighbor(const CString& Key, int Line, bool bForward) const
+{
+	BookmarkId First = 0;
+	BookmarkId Last = 0;
+	BookmarkId Result = 0;
+
+	//The files are ordered by their keys, without regard to case
+	for (FileContainerType::const_iterator it = Files.begin(); it != Files.end(); ++it)
+	{
+		//Order the bookmarks of the file by their current lines
+		std::vector<std::pair<int, BookmarkId> > Lines;
+		for (BookmarkContainerType::const_iterator b = it->second.begin(); b != it->second.end(); ++b)
+		{
+			Lines.push_back(std::make_pair(GetLine(b->Id), b->Id));
+		}
+
+		std::sort(Lines.begin(), Lines.end());
+
+		const int KeyOrder = it->first.CompareNoCase(Key);
+
+		for (std::vector<std::pair<int, BookmarkId> >::const_iterator l = Lines.begin(); l != Lines.end(); ++l)
+		{
+			if (!First) First = l->second;
+			Last = l->second;
+
+			const bool bAfter = (KeyOrder > 0) || (KeyOrder == 0 && l->first > Line);
+			const bool bBefore = (KeyOrder < 0) || (KeyOrder == 0 && l->first < Line);
+
+			if (bForward && bAfter && !Result) Result = l->second;
+			if (!bForward && bBefore) Result = l->second;
+		}
+	}
+
+	//Wrap around
+	if (!Result) Result = bForward ? First : Last;
 
 	return Result;
 }

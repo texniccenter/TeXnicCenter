@@ -94,11 +94,6 @@ BEGIN_MESSAGE_MAP(CodeView, CScintillaView)
 	ON_WM_DESTROY()	
 	ON_COMMAND(ID_VIEW_LINE_NUMBERS, &CodeView::OnViewLineNumbers)
 	ON_UPDATE_COMMAND_UI(ID_VIEW_LINE_NUMBERS, &CodeView::OnUpdateViewLineNumbers)
-	ON_COMMAND(ID_EDIT_GOTO_NEXT_BOOKMARK, &CodeView::OnEditGotoNextBookmark)
-	ON_COMMAND(ID_EDIT_GOTO_PREV_BOOKMARK, &CodeView::OnEditGotoPrevBookmark)
-	ON_UPDATE_COMMAND_UI(ID_EDIT_GOTO_PREV_BOOKMARK, &CodeView::OnUpdateEditGotoPrevBookmark)
-	ON_UPDATE_COMMAND_UI(ID_EDIT_GOTO_NEXT_BOOKMARK, &CodeView::OnUpdateEditGotoNextBookmark)
-	ON_UPDATE_COMMAND_UI(ID_EDIT_CLEAR_ALL_BOOKMARKS, &CodeView::OnUpdateEditClearAllBookmarks)
 	ON_WM_CREATE()
 	ON_COMMAND(ID_EDIT_FIND_INCREMENTAL_FORWARD, &CodeView::OnEditFindIncrementalForward)
 	ON_COMMAND(ID_EDIT_FIND_INCREMENTAL_BACKWARD, &CodeView::OnEditFindIncrementalBackward)
@@ -868,45 +863,6 @@ void CodeView::HardWrapRange( long s, long e )
 
 		GetCtrl().EndUndoAction();
 	}
-}
-
-int CodeView::GetPreviousBookmark()
-{
-	return GetCtrl().MarkerPrevious(GetCurrentLine() - 1,DocumentBookmarks::GetMarkerMask());
-}
-
-int CodeView::GetNextBookmark()
-{
-	return GetCtrl().MarkerNext(GetCurrentLine() + 1,DocumentBookmarks::GetMarkerMask());
-}
-
-void CodeView::OnEditGotoNextBookmark()
-{
-	int line = GetNextBookmark();
-
-	if (line >= 0) GoToLine(line);
-}
-
-void CodeView::OnEditGotoPrevBookmark()
-{
-	int line = GetPreviousBookmark();
-
-	if (line >= 0) GoToLine(line);
-}
-
-void CodeView::OnUpdateEditGotoPrevBookmark(CCmdUI *pCmdUI)
-{
-	pCmdUI->Enable(GetPreviousBookmark() >= 0);
-}
-
-void CodeView::OnUpdateEditGotoNextBookmark(CCmdUI *pCmdUI)
-{
-	pCmdUI->Enable(GetNextBookmark() >= 0);
-}
-
-void CodeView::OnUpdateEditClearAllBookmarks(CCmdUI *pCmdUI)
-{
-	pCmdUI->Enable(GetCtrl().MarkerNext(0,DocumentBookmarks::GetMarkerMask()) >= 0);
 }
 
 void CodeView::DefineMarker(int marker, int markerType, COLORREF fore, COLORREF back)

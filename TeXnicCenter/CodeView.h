@@ -144,13 +144,6 @@ protected:
 	void ForEveryView(F f);
 
 	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-	afx_msg void OnEditGotoNextBookmark();
-	afx_msg void OnEditGotoPrevBookmark();
-	afx_msg void OnUpdateEditGotoPrevBookmark(CCmdUI *pCmdUI);
-	afx_msg void OnUpdateEditGotoNextBookmark(CCmdUI *pCmdUI);
-	afx_msg void OnUpdateEditClearAllBookmarks(CCmdUI *pCmdUI);
-	int GetPreviousBookmark();
-	int GetNextBookmark();
 	void DefineMarker(int marker, int markerType, COLORREF fore, COLORREF back);
 
 public:

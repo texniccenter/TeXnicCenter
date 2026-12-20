@@ -156,7 +156,6 @@ protected:
 	virtual BOOL OnNewDocument();
 	virtual BOOL OnOpenDocument(LPCTSTR lpszPathName);
 	afx_msg void OnEditToggleBookmark();
-	afx_msg void OnEditClearAllBookmarks();
 	afx_msg void OnEditSplitParagraph();
 	afx_msg void OnEditJoinParagraph();
 	afx_msg void OnUpdateFileSaveAs(CCmdUI *pCmdUI);

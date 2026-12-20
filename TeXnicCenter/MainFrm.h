@@ -292,6 +292,9 @@ protected:
 	afx_msg void OnUpdateWindowCloseSelectedTab(CCmdUI* pCmdUI);
 	afx_msg void OnWindowCloseAllButActive();
 	afx_msg void OnUpdateWindowCloseAllButActive(CCmdUI* pCmdUI);
+	afx_msg void OnEditGotoNextBookmark();
+	afx_msg void OnEditGotoPrevBookmark();
+	afx_msg void OnUpdateEditGotoBookmark(CCmdUI* pCmdUI);
 	afx_msg LRESULT OnCommandHelp(WPARAM wParam, LPARAM lParam);
 	afx_msg void OnUpdateWindowMDICommands(CCmdUI* pCmdUI);
 	//}}AFX_MSG
@@ -395,6 +398,12 @@ private:
 	UINT m_unParseTimer;
 	bool CreateToolWindows();
 	void HideTaskbarProgress();
+
+	/**
+	 * Goes to the next or previous bookmark of the project, wrapping around.
+	 * Without a project, goes to the next or previous bookmark marker of the active document.
+	 */
+	void GoToNeighborBookmark(bool bForward);
 
 protected:
 	void OnOpenProject(CLaTeXProject* p);

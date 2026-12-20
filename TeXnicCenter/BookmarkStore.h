@@ -183,6 +183,21 @@ public:
 	///Returns the bookmarks whose name contains the pattern.
 	const std::vector<BookmarkId> FindByName(const CString& Pattern) const;
 
+	/**
+	@brief Returns the bookmark that follows the given position, or 0 if there are no bookmarks.
+
+	Bookmarks are ordered by the keys of their files, without regard to case, and then by their current lines,
+	as in the Bookmarks view. After the last bookmark, we wrap around to the first one.
+	An empty key is a position before all bookmarks.
+
+	@param Line The current line.
+	*/
+	BookmarkId GetNext(const CString& Key, int Line) const;
+
+	///Returns the bookmark that precedes the given position, or 0 if there are no bookmarks.
+	///Before the first bookmark, we wrap around to the last one. See GetNext().
+	BookmarkId GetPrevious(const CString& Key, int Line) const;
+
 	#pragma endregion
 
 	#pragma region Changes
@@ -253,6 +268,7 @@ public:
 
 private:
 	Bookmark* FindBookmark(BookmarkId Id, CString* pKey = NULL);
+	BookmarkId FindNeighbor(const CString& Key, int Line, bool bForward) const;
 	IBookmarkLiveSource* GetSource(const CString& Key) const;
 	void Notify(EventKind Kind, BookmarkId Id, const CString& Key) const;
 

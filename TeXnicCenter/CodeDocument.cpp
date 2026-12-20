@@ -516,7 +516,6 @@ CodeDocument::~CodeDocument()
 
 BEGIN_MESSAGE_MAP(CodeDocument, CScintillaDoc)
 	ON_COMMAND(ID_EDIT_TOGGLE_BOOKMARK, &CodeDocument::OnEditToggleBookmark)
-	ON_COMMAND(ID_EDIT_CLEAR_ALL_BOOKMARKS, &CodeDocument::OnEditClearAllBookmarks)
 	ON_COMMAND(ID_EDIT_SPLIT_PARAGRAPH, &CodeDocument::OnEditSplitParagraph)
 	ON_COMMAND(ID_EDIT_JOIN_PARAGRAPH, &CodeDocument::OnEditJoinParagraph)
 	ON_UPDATE_COMMAND_UI(ID_FILE_SAVE, &CodeDocument::OnUpdateFileSave)
@@ -859,11 +858,6 @@ void CodeDocument::OnEditToggleBookmark()
 {
 	int line = GetView()->GetCtrl().LineFromPosition(GetView()->GetCtrl().GetCurrentPos());
 	ToggleBookmark(line);
-}
-
-void CodeDocument::OnEditClearAllBookmarks()
-{
-	bookmarks_->RemoveAll();
 }
 
 void CodeDocument::ToggleBookmark( int line )

@@ -51,14 +51,6 @@ class CLaTeXProject :
 			public CProject,
 			public CStructureParserHandler
 {
-	/// The bookmarks of all files of the project
-	BookmarkStore bookmark_store_;
-
-	typedef std::map<CString,FoldingPointContainerType> FileFoldingPointsContainerType;
-	FileFoldingPointsContainerType folding_points_;
-
-	CBaseTabbedPane* tabbed_pane_;
-
 protected:
 	CLaTeXProject(); // Dynamische Erstellung verwendet geschützten Konstruktor
 	DECLARE_DYNCREATE(CLaTeXProject)
@@ -257,6 +249,9 @@ public:
 	/// Returns the bookmarks of all files of the project.
 	BookmarkStore& GetBookmarkStore();
 
+	/// Opens the file of the bookmark and goes to its line.
+	void GoToBookmark(BookmarkId id);
+
 	bool GetFoldingPoints(const CString& filename, FoldingPointContainerType& points) const;
 
 	CString GetFullPath(const StructureItem& item) const;
@@ -318,6 +313,18 @@ private:
 	tab to activate.
 	 */
 	mutable int m_nInitialNavigatorTab;
+
+private:
+	///The bookmarks of the project.
+	///Bookmarks are stored for any file as long as the project is open.
+	///This is also true for files that do not "belong" to this project
+	///in terms of parsing. This is quite by design.
+	BookmarkStore Bookmarks;
+
+	typedef std::map<CString,FoldingPointContainerType> FileFoldingPointsContainerType;
+	FileFoldingPointsContainerType folding_points_;
+
+	CBaseTabbedPane* tabbed_pane_;
 
 // aggregates
 public:

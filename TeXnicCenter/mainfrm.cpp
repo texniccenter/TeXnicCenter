@@ -43,6 +43,9 @@
 #include "environmentview.h"
 #include "BibView.h"
 #include "BookmarkView.h"
+#include "DocumentBookmarks.h"
+#include "LatexProject.h"
+#include "CodeView.h"
 #include "FileViewPane.h"
 #include "ParseOutputView.h"
 #include "OutputDoc.h"
@@ -225,6 +228,10 @@ BEGIN_MESSAGE_MAP(CMainFrame, CMDIFrameWndEx)
 	ON_UPDATE_COMMAND_UI(ID_WINDOW_CLOSE_SELECTEDTAB, &CMainFrame::OnUpdateWindowCloseSelectedTab)
 	ON_COMMAND(ID_WINDOW_CLOSE_ALL_BUTACTIVE, &CMainFrame::OnWindowCloseAllButActive)
 	ON_UPDATE_COMMAND_UI(ID_WINDOW_CLOSE_ALL_BUTACTIVE, &CMainFrame::OnUpdateWindowCloseAllButActive)
+	ON_COMMAND(ID_EDIT_GOTO_NEXT_BOOKMARK, &CMainFrame::OnEditGotoNextBookmark)
+	ON_COMMAND(ID_EDIT_GOTO_PREV_BOOKMARK, &CMainFrame::OnEditGotoPrevBookmark)
+	ON_UPDATE_COMMAND_UI(ID_EDIT_GOTO_NEXT_BOOKMARK, &CMainFrame::OnUpdateEditGotoBookmark)
+	ON_UPDATE_COMMAND_UI(ID_EDIT_GOTO_PREV_BOOKMARK, &CMainFrame::OnUpdateEditGotoBookmark)
 	ON_UPDATE_COMMAND_UI(ID_VIEW_DOCTAB_OFF, &CMainFrame::OnUpdateViewDocTabs)
 	ON_UPDATE_COMMAND_UI(ID_VIEW_DOCTAB_TOP, &CMainFrame::OnUpdateViewDocTabs)
 	ON_UPDATE_COMMAND_UI(ID_VIEW_DOCTAB_ICONS, &CMainFrame::OnUpdateViewDocTabs)
@@ -1773,6 +1780,70 @@ void CMainFrame::OnUpdateWindowCloseAllButActive(CCmdUI* pCmdUI)
 	CArray<CChildFrame*, CChildFrame*> MDIChildArray;
 	GetMDIChilds(MDIChildArray);
 	pCmdUI->Enable(MDIChildArray.GetSize() > 1);
+}
+
+void CMainFrame::OnEditGotoNextBookmark()
+{
+	GoToNeighborBookmark(true);
+}
+
+void CMainFrame::OnEditGotoPrevBookmark()
+{
+	GoToNeighborBookmark(false);
+}
+
+void CMainFrame::OnUpdateEditGotoBookmark(CCmdUI* pCmdUI)
+{
+	if (CLaTeXProject* pProject = theApp.GetProject())
+	{
+		pCmdUI->Enable(!pProject->GetBookmarkStore().GetAll().empty());
+	}
+	else if (CodeView* pView = theApp.GetActiveCodeView())
+	{
+		pCmdUI->Enable(pView->GetCtrl().MarkerNext(0, DocumentBookmarks::GetMarkerMask()) >= 0);
+	}
+	else
+	{
+		pCmdUI->Enable(FALSE);
+	}
+}
+
+void CMainFrame::GoToNeighborBookmark(bool bForward)
+{
+	CodeView* pView = theApp.GetActiveCodeView();
+
+	if (CLaTeXProject* pProject = theApp.GetProject())
+	{
+		BookmarkStore& Store = pProject->GetBookmarkStore();
+
+		//Without an active document with a file, we start before the first bookmark
+		CString Key;
+		int Line = -1;
+
+		if (pView && !pView->GetDocument()->GetPathName().IsEmpty())
+		{
+			Key = Store.ToKey(pView->GetDocument()->GetPathName());
+			Line = pView->GetCurrentLine();
+		}
+
+		const BookmarkId Id = bForward ? Store.GetNext(Key, Line) : Store.GetPrevious(Key, Line);
+		if (Id) pProject->GoToBookmark(Id);
+	}
+	else if (pView)
+	{
+		//No project: plain markers of the active document
+		CScintillaCtrl& rCtrl = pView->GetCtrl();
+		const int Mask = DocumentBookmarks::GetMarkerMask();
+		const int Current = pView->GetCurrentLine();
+
+		int Line = bForward ? rCtrl.MarkerNext(Current + 1, Mask) : rCtrl.MarkerPrevious(Current - 1, Mask);
+
+		//Wrap around
+		if (Line < 0)
+			Line = bForward ? rCtrl.MarkerNext(0, Mask) : rCtrl.MarkerPrevious(rCtrl.GetLineCount() - 1, Mask);
+
+		if (Line >= 0) pView->GoToLine(Line);
+	}
 }
 
 
