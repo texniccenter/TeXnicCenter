@@ -1794,56 +1794,70 @@ void CMainFrame::OnEditGotoPrevBookmark()
 
 void CMainFrame::OnUpdateEditGotoBookmark(CCmdUI* pCmdUI)
 {
-	if (CLaTeXProject* pProject = theApp.GetProject())
-	{
-		pCmdUI->Enable(!pProject->GetBookmarkStore().GetAll().empty());
-	}
-	else if (CodeView* pView = theApp.GetActiveCodeView())
-	{
-		pCmdUI->Enable(pView->GetCtrl().MarkerNext(0, DocumentBookmarks::GetMarkerMask()) >= 0);
-	}
-	else
-	{
-		pCmdUI->Enable(FALSE);
-	}
+	CLaTeXProject* pProject = theApp.GetProject();
+	CodeView* pView = theApp.GetActiveCodeView();
+
+	//Bookmarks of the project, or plain markers of the active document, e.g., an untitled one.
+	// The markers of an attached document are bookmarks of the project anyway.
+	const bool bProjectBookmarks = pProject && !pProject->GetBookmarkStore().GetAll().empty();
+	const bool bMarkers = pView && pView->GetCtrl().MarkerNext(0, DocumentBookmarks::GetMarkerMask()) >= 0;
+
+	pCmdUI->Enable(bProjectBookmarks || bMarkers);
 }
 
 void CMainFrame::GoToNeighborBookmark(bool bForward)
 {
 	CodeView* pView = theApp.GetActiveCodeView();
+	CLaTeXProject* pProject = theApp.GetProject();
+	BookmarkStore* pStore = pProject ? &pProject->GetBookmarkStore() : NULL;
 
-	if (CLaTeXProject* pProject = theApp.GetProject())
+	//Is the active document part of the store? Untitled documents are not: they only have plain markers.
+	const bool bAttached = pView && pView->GetDocument()->GetDocumentBookmarks().IsAttached();
+
+	//We walk through the plain markers of an unattached document first.
+	// Past its ends, we continue with the bookmarks of the project, if there are any.
+	if (pView && !bAttached)
 	{
-		BookmarkStore& Store = pProject->GetBookmarkStore();
+		const bool bWrap = !pStore || pStore->GetAll().empty();
+		if (GoToNeighborMarker(*pView, bForward, bWrap)) return;
+	}
 
-		//Without an active document with a file, we start before the first bookmark
+	if (pStore)
+	{
+		//An unattached document is no position in the store: we start before the first bookmark
 		CString Key;
 		int Line = -1;
 
-		if (pView && !pView->GetDocument()->GetPathName().IsEmpty())
+		if (bAttached)
 		{
-			Key = Store.ToKey(pView->GetDocument()->GetPathName());
+			Key = pView->GetDocument()->GetDocumentBookmarks().GetKey();
 			Line = pView->GetCurrentLine();
 		}
 
-		const BookmarkId Id = bForward ? Store.GetNext(Key, Line) : Store.GetPrevious(Key, Line);
+		const BookmarkId Id = bForward ? pStore->GetNext(Key, Line) : pStore->GetPrevious(Key, Line);
 		if (Id) pProject->GoToBookmark(Id);
 	}
-	else if (pView)
+}
+
+
+bool CMainFrame::GoToNeighborMarker(CodeView& View, bool bForward, bool bWrap)
+{
+	CScintillaCtrl& rCtrl = View.GetCtrl();
+	const int Mask = DocumentBookmarks::GetMarkerMask();
+	const int Current = View.GetCurrentLine();
+
+	int Line = bForward ? rCtrl.MarkerNext(Current + 1, Mask) : rCtrl.MarkerPrevious(Current - 1, Mask);
+
+	//Wrap around
+	if (Line < 0 && bWrap)
 	{
-		//No project: plain markers of the active document
-		CScintillaCtrl& rCtrl = pView->GetCtrl();
-		const int Mask = DocumentBookmarks::GetMarkerMask();
-		const int Current = pView->GetCurrentLine();
-
-		int Line = bForward ? rCtrl.MarkerNext(Current + 1, Mask) : rCtrl.MarkerPrevious(Current - 1, Mask);
-
-		//Wrap around
-		if (Line < 0)
-			Line = bForward ? rCtrl.MarkerNext(0, Mask) : rCtrl.MarkerPrevious(rCtrl.GetLineCount() - 1, Mask);
-
-		if (Line >= 0) pView->GoToLine(Line);
+		Line = bForward ? rCtrl.MarkerNext(0, Mask) : rCtrl.MarkerPrevious(rCtrl.GetLineCount() - 1, Mask);
 	}
+
+	if (Line < 0) return false;
+
+	View.GoToLine(Line);
+	return true;
 }
 
 

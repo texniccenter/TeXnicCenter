@@ -41,6 +41,7 @@ class BibView;
 class BookmarkView;
 class CBuildView;
 class CChildFrame;
+class CodeView;
 class CEnvironmentView;
 class FileViewPane;
 class CGrepView;
@@ -402,8 +403,19 @@ private:
 	/**
 	 * Goes to the next or previous bookmark of the project, wrapping around.
 	 * Without a project, goes to the next or previous bookmark marker of the active document.
+	 * If the active document is not attached to the bookmarks of the project, e.g., an untitled document,
+	 * we go through its markers first and continue with the bookmarks of the project past its ends.
 	 */
 	void GoToNeighborBookmark(bool bForward);
+
+	/** Goes to the next or previous bookmark marker of the view.
+
+		@param View The view whose markers we go through.
+		@param bForward Whether we go to the next marker, otherwise to the previous one.
+		@param bWrap Whether we wrap around at the ends of the document.
+		@return false, if there is no marker in this direction.
+	*/
+	static bool GoToNeighborMarker(CodeView& View, bool bForward, bool bWrap);
 
 protected:
 	void OnOpenProject(CLaTeXProject* p);

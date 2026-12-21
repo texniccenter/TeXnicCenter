@@ -46,6 +46,9 @@ public:
 
 	bool IsAttached() const;
 
+	///Returns the key of our file in the store, or an empty string if we are not attached.
+	const CString& GetKey() const;
+
 	/** The document has been saved: the live lines become the saved lines.
 
 		@param Path The absolute path of the saved file. If it differs from the current one,

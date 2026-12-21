@@ -129,6 +129,11 @@ bool DocumentBookmarks::IsAttached() const
 	return pStore != NULL;
 }
 
+const CString& DocumentBookmarks::GetKey() const
+{
+	return Key;
+}
+
 
 #pragma region Attaching
 
