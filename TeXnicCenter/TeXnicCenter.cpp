@@ -1182,11 +1182,11 @@ void CTeXnicCenterApp::OnFileNew()
 
 void CTeXnicCenterApp::OnFileSaveAll()
 {
-	// save all
+	//Save all files
 	SaveAllModifiedWithoutPrompt(true);
 
-	// reparse project
-	m_pMainWnd->SendMessage(WM_COMMAND, ID_PROJECT_PARSE);
+	//Reparse project
+	m_pMainWnd->PostMessage(WM_COMMAND, ID_PROJECT_PARSE);
 }
 
 void CTeXnicCenterApp::OnDisableStdCmd(CCmdUI* pCmdUI)
@@ -1449,11 +1449,11 @@ void CTeXnicCenterApp::UpdateLaTeXProfileSel()
 
 void CTeXnicCenterApp::OnDocumentSaved()
 {
-	if (m_bSavingAll)
-		return;
+	//Only call once when saving all, see OnFileSaveAll() and SaveAllModifiedWithoutPrompt()
+	if (m_bSavingAll) return;
 
-	// reparse project
-	m_pMainWnd->SendMessage(WM_COMMAND, ID_PROJECT_PARSE);
+	//Reparse project
+	m_pMainWnd->PostMessage(WM_COMMAND, ID_PROJECT_PARSE);
 }
 
 BOOL CTeXnicCenterApp::PreTranslateMessage(MSG* pMsg)
