@@ -1110,17 +1110,27 @@ void CodeView::OnModified(SCNotification* n)
 {
 	CScintillaView::OnModified(n);
 
-	// Update the last changed position only if text has been inserted or deleted
-	if (n->modificationType & (SC_MOD_INSERTTEXT|SC_MOD_DELETETEXT))
+	//Update the last changed position only if text has been inserted or deleted
+	if (n->modificationType & (SC_MOD_INSERTTEXT | SC_MOD_DELETETEXT))
+	{
 		last_change_pos_ = GetCtrl().GetCurrentPos();
+	}
 
-	if (n->linesAdded) {
-		// Number of lines changed, update margin's width
+	//Line number margin and bookmarks
+	if (n->linesAdded != 0)
+	{
+		//Number of lines changed, update margin's width
 		UpdateLineNumberMargin();
 
-		// Bookmark markers might have moved
-		if (CodeDocument* doc = GetDocument())
-			doc->GetDocumentBookmarks().OnLinesChanged();
+		CodeDocument* pDoc = GetDocument();
+		if (pDoc)
+		{
+			//Bookmark markers might have moved
+			pDoc->GetDocumentBookmarks().OnLinesChanged();
+
+			//Refresh the preview, possibly
+			if (CConfiguration::GetInstance()->m_bPreviewAutoBuildOnEnter) pDoc->RefreshPreview();
+		}
 	}
 }
 

@@ -3264,7 +3264,7 @@ BEGIN
         MENUITEM SEPARATOR
         POPUP "Automatisch erstellen"
         BEGIN
-            MENUITEM "wenn Enter gedrückt wird",    ID_PREVIEW_AUTO_ENTER
+            MENUITEM "wenn sich die Zeilenanzahl ändert", ID_PREVIEW_AUTO_ENTER
             MENUITEM "wenn gespeichert wird",       ID_PREVIEW_AUTO_SAVE
         END
         MENUITEM "Vorschauerstellung abbrechen", ID_PREVIEW_CANCEL
@@ -7635,7 +7635,7 @@ BEGIN
         MENUITEM SEPARATOR
         POPUP "Automatic Update"
         BEGIN
-            MENUITEM "When Pressing Enter",         ID_PREVIEW_AUTO_ENTER
+            MENUITEM "When the Number of Lines changes", ID_PREVIEW_AUTO_ENTER
             MENUITEM "When Saving",                 ID_PREVIEW_AUTO_SAVE
         END
         MENUITEM "Cancel Preview Build",        40715

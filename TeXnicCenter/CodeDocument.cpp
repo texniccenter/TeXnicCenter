@@ -1427,45 +1427,50 @@ BOOL CodeDocument::OnSaveDocument(LPCTSTR lpszPathName)
 
 		theApp.m_pMainWnd->SendMessage(WM_COMMAND, ID_DOCUMENT_SAVED);
 
-		//Refresh the preview, if this document is part of the preview text
-		// and the cursor is between the two preview bookmarks.
-		if (CConfiguration::GetInstance()->m_bPreviewAutoBuildOnSave)
-		{
-			CLaTeXProject* pProject = theApp.GetProject();
-			if (pProject)
-			{
-				//Get the preview bookmarks
-				BookmarkStore& Store = pProject->GetBookmarkStore();
-				const std::vector<BookmarkId> BMarks = Store.FindByName(BookmarkStore::PreviewNamePattern);
-				//We are only interested if we found exactly 2 bookmarks in 1 file and it is THIS file
-				if (BMarks.size() == 2
-					&& Store.GetKey(BMarks[0]).CompareNoCase(Store.GetKey(BMarks[1])) == 0
-					&& Store.GetKey(BMarks[0]).CompareNoCase(DocBookmarks->GetKey()) == 0)
-				{
-					const int nLine1 = Store.GetLine(BMarks[0]);
-					const int nLine2 = Store.GetLine(BMarks[1]);
-					if (nLine1 >= 0 && nLine2 >= 0)
-					{
-						//Get the current line
-						CodeView* pView = dynamic_cast<CodeView*>(GetView());
-						if (pView)
-						{
-							const int CurLine = pView->GetCurrentLine();
-							if ((std::min)(nLine1, nLine2) <= CurLine && CurLine <= (std::max)(nLine1, nLine2))
-							{
-								AfxGetMainWnd()->PostMessage(WM_COMMAND, ID_BUILD_PREVIEW);
-							}
-						}
-					}
-				}
-			}
-		}
+		//Refresh the preview, possibly
+		if (CConfiguration::GetInstance()->m_bPreviewAutoBuildOnSave) RefreshPreview();
 	}
 
 	SnapFileState();
 
 	return bResult;
 }
+
+
+void CodeDocument::RefreshPreview()
+{
+	//Refresh the preview, if this document is part of the preview text
+	// and the cursor is between the two preview bookmarks.
+	CLaTeXProject* pProject = theApp.GetProject();
+	if (pProject)
+	{
+		//Get the preview bookmarks
+		BookmarkStore& Store = pProject->GetBookmarkStore();
+		const std::vector<BookmarkId> BMarks = Store.FindByName(BookmarkStore::PreviewNamePattern);
+		//We are only interested if we found exactly 2 bookmarks in 1 file and it is THIS file
+		if (BMarks.size() == 2
+			&& Store.GetKey(BMarks[0]).CompareNoCase(Store.GetKey(BMarks[1])) == 0
+			&& Store.GetKey(BMarks[0]).CompareNoCase(DocBookmarks->GetKey()) == 0)
+		{
+			const int nLine1 = Store.GetLine(BMarks[0]);
+			const int nLine2 = Store.GetLine(BMarks[1]);
+			if (nLine1 >= 0 && nLine2 >= 0)
+			{
+				//Get the current line
+				CodeView* pView = dynamic_cast<CodeView*>(GetView());
+				if (pView)
+				{
+					const int CurLine = pView->GetCurrentLine();
+					if ((std::min)(nLine1, nLine2) <= CurLine && CurLine <= (std::max)(nLine1, nLine2))
+					{
+						AfxGetMainWnd()->PostMessage(WM_COMMAND, ID_BUILD_PREVIEW);
+					}
+				}
+			}
+		}
+	}
+}
+
 
 void CodeDocument::MarkTitleAsModified(bool modified)
 {

@@ -164,6 +164,9 @@ public:
 
 	BOOL DoSave(LPCTSTR lpszPathName, BOOL bReplace = TRUE);
 
+	///Refreshes the preview under certain conditions.
+	void RefreshPreview();
+
 	///Sets or removes a bookmark on the specified @a line.
 	void ToggleBookmark( int line );
 
