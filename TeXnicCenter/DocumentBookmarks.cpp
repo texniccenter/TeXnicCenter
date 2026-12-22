@@ -209,7 +209,7 @@ void DocumentBookmarks::Detach()
 {
 	if (!pStore) return;
 
-	//KeepUnsavedPositions();
+	KeepUnsavedPositions(); //needed for odd cases where we did not save in TXC and an external change happened
 
 	if (CScintillaCtrl* pCtrl = GetCtrl())
 	{
