@@ -3265,7 +3265,7 @@ BEGIN
         POPUP "Automatisch erstellen"
         BEGIN
             MENUITEM "wenn Enter gedrückt wird",    ID_PREVIEW_AUTO_ENTER
-            MENUITEM "wenn eine Datei gespeichert wird", ID_PREVIEW_AUTO_SAVE
+            MENUITEM "wenn gespeichert wird",       ID_PREVIEW_AUTO_SAVE
         END
         MENUITEM "Vorschauerstellung abbrechen", ID_PREVIEW_CANCEL
         MENUITEM SEPARATOR
@@ -7636,7 +7636,7 @@ BEGIN
         POPUP "Automatic Update"
         BEGIN
             MENUITEM "When Pressing Enter",         ID_PREVIEW_AUTO_ENTER
-            MENUITEM "When Saving any File",        ID_PREVIEW_AUTO_SAVE
+            MENUITEM "When Saving",                 ID_PREVIEW_AUTO_SAVE
         END
         MENUITEM "Cancel Preview Build",        40715
         MENUITEM SEPARATOR

@@ -1403,35 +1403,68 @@ BOOL CodeDocument::OnSaveDocument(LPCTSTR lpszPathName)
 	const bool save_copy = save_copy_;
 	save_copy_ = false;
 
-	const DWORD result = SaveFile(lpszPathName,!save_copy);
-	BOOL b;
+	const DWORD result = SaveFile(lpszPathName, !save_copy);
+	BOOL bResult;
 
-	if (result != ERROR_SUCCESS) {
+	if (result != ERROR_SUCCESS)
+	{
 		CString strMsg;
 		strMsg.Format(STE_FILE_INUSE,
-			(LPCTSTR)AfxLoadString(IDS_SAVE),
-			lpszPathName,
-			(LPCTSTR)AfxFormatSystemString(result));
-		AfxMessageBox(strMsg,MB_ICONEXCLAMATION | MB_OK);
+					  (LPCTSTR)AfxLoadString(IDS_SAVE),
+					  lpszPathName,
+					  (LPCTSTR)AfxFormatSystemString(result));
+		AfxMessageBox(strMsg, MB_ICONEXCLAMATION | MB_OK);
 
-		b = FALSE;
+		bResult = FALSE;
 	}
-	else {
-		b = TRUE;
+	else
+	{
+		bResult = TRUE;
 
-		// The file on disk now matches the text: the bookmark positions
-		// become the saved ones. A copy leaves this document's file as it is.
-		if (!save_copy)
-			DocBookmarks->CheckIn(lpszPathName);
+		//The file on disk now matches the text in the editor
+		//and we can check in the bookmark positions.
+		if (!save_copy) DocBookmarks->CheckIn(lpszPathName);
 
-		theApp.m_pMainWnd->SendMessage(WM_COMMAND,ID_DOCUMENT_SAVED);
+		theApp.m_pMainWnd->SendMessage(WM_COMMAND, ID_DOCUMENT_SAVED);
+
+		//Refresh the preview, if this document is part of the preview text
+		// and the cursor is between the two preview bookmarks.
+		if (CConfiguration::GetInstance()->m_bPreviewAutoBuildOnSave)
+		{
+			CLaTeXProject* pProject = theApp.GetProject();
+			if (pProject)
+			{
+				//Get the preview bookmarks
+				BookmarkStore& Store = pProject->GetBookmarkStore();
+				const std::vector<BookmarkId> BMarks = Store.FindByName(BookmarkStore::PreviewNamePattern);
+				//We are only interested if we found exactly 2 bookmarks in 1 file and it is THIS file
+				if (BMarks.size() == 2
+					&& Store.GetKey(BMarks[0]).CompareNoCase(Store.GetKey(BMarks[1])) == 0
+					&& Store.GetKey(BMarks[0]).CompareNoCase(DocBookmarks->GetKey()) == 0)
+				{
+					const int nLine1 = Store.GetLine(BMarks[0]);
+					const int nLine2 = Store.GetLine(BMarks[1]);
+					if (nLine1 >= 0 && nLine2 >= 0)
+					{
+						//Get the current line
+						CodeView* pView = dynamic_cast<CodeView*>(GetView());
+						if (pView)
+						{
+							const int CurLine = pView->GetCurrentLine();
+							if ((std::min)(nLine1, nLine2) <= CurLine && CurLine <= (std::max)(nLine1, nLine2))
+							{
+								AfxGetMainWnd()->PostMessage(WM_COMMAND, ID_BUILD_PREVIEW);
+							}
+						}
+					}
+				}
+			}
+		}
 	}
 
 	SnapFileState();
 
-	// Success, not "handled": CDocument::DoSave() neither renames the document
-	// nor reports success to DoFileSave() and SaveModified() if this is FALSE.
-	return b;
+	return bResult;
 }
 
 void CodeDocument::MarkTitleAsModified(bool modified)
