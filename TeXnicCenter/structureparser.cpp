@@ -164,7 +164,7 @@ BOOL CStructureParser::GetStructureItems(StructureItemContainer *pItemArray)
 {
 	pItemArray->clear();
     
-    CSingleLock lock(&m_csSI);
+    CSingleLock lock(&m_csSI, TRUE);
 	*pItemArray = m_paStructureItems;
 
 	return TRUE;
@@ -228,7 +228,7 @@ UINT StructureParserThread(LPVOID pStructureParser)
 	
     {
         // Save the results
-        CSingleLock lock(&pParser->m_csSI);
+        CSingleLock lock(&pParser->m_csSI, TRUE);
         pParser->m_paStructureItems.swap(paSI);
     }
 

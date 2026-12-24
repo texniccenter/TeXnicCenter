@@ -33,6 +33,7 @@
  ********************************************************************/
 #pragma once
 
+#include <atomic>
 #include <vector>
 #include <map>
 #include <functional>
@@ -292,6 +293,28 @@ protected:
 private:
 	/** TRUE, if we are allowed to parse the project, FALSE otherwise. */
 	BOOL m_bCanParse;
+
+	///Outcome of a parser run that has not been processed by OnProjectParsed() yet.
+	enum class ParseResult
+	{
+		///There is nothing to process.
+		None,
+		///Parsing failed or was canceled.
+		Failed,
+		///Parsing was successful, new structure items are available.
+		Succeeded
+	};
+
+	/** Result of the last parser run.
+
+		Written by the parser thread in OnParsingFinished(), consumed by the UI thread in OnProjectParsed().
+		We post ID_PROJECT_PARSED, so the message may arrive after its project has been closed
+		and then ends up at the next project. That one finds None here and ignores the message.
+	*/
+	std::atomic<ParseResult> LastParseResult;
+
+	///True, if parsing was requested while the parser was running. We parse once more when it is done. UI thread only.
+	bool bReparseRequested;
 
 	/** TRUE, if we can start latex compiler, FALSE otherwise. */
 	BOOL m_bCanRunLatex;

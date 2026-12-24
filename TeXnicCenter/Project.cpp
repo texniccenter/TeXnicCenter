@@ -578,10 +578,15 @@ BOOL CProject::DoSave(LPCTSTR lpszPathName, BOOL bReplace)
 
 void CProject::OnProjectClose()
 {
+	// set this before asking the user to save, since we do not want to parse the project while closing it
 	m_bIsClosing = true;
 
 	if (!SaveModified())
+	{
+		// closing was canceled, the project stays open
+		m_bIsClosing = false;
 		return;
+	}
 
 	// shut it down
 	OnClosing();

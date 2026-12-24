@@ -64,6 +64,8 @@ END_INTERFACE_MAP()
 
 CLaTeXProject::CLaTeXProject()
 		: m_bCanParse(TRUE),
+		LastParseResult(ParseResult::None),
+		bReparseRequested(false),
 		m_bCanRunLatex(TRUE),
 		m_pStructureParser(NULL),
 		m_nCurrentStructureItem(-1),
@@ -878,10 +880,13 @@ void CLaTeXProject::OnProjectOpenMainfile()
 
 void CLaTeXProject::OnParsingFinished(BOOL bSuccess)
 {
-	// synchronize with main thread
-	if (bSuccess)
-		theApp.m_pMainWnd->SendMessage(WM_COMMAND,(WPARAM)ID_PROJECT_PARSED);
+	// always report back, since the main thread needs to know about failures as well
+	LastParseResult = bSuccess ? ParseResult::Succeeded : ParseResult::Failed;
 
+	// synchronize with main thread
+	// We are in the parser thread and must not wait for the main thread here,
+	// because the main thread waits for us in OnClosing(). Hence, post instead of send.
+	theApp.m_pMainWnd->PostMessage(WM_COMMAND,(WPARAM)ID_PROJECT_PARSED);
 }
 
 
@@ -890,8 +895,16 @@ void CLaTeXProject::OnParsingFinished(BOOL bSuccess)
 
 void CLaTeXProject::OnProjectParse()
 {
-	if (!m_bCanParse || IsClosing())
+	if (IsClosing()) return;
+
+	// parser is still running? => parse again when it is done, see OnProjectParsed()
+	if (!m_bCanParse)
+	{
+		bReparseRequested = true;
 		return;
+	}
+
+	bReparseRequested = false;
 
 	//// Update the background speller thread
 	//AfxGetMainWnd()->PostMessage(WM_COMMAND,ID_BG_UPDATE_PROJECT);
@@ -901,14 +914,30 @@ void CLaTeXProject::OnProjectParse()
 
 	// start parsing
 	m_bCanParse = FALSE;
-	m_pStructureParser->StartParsing(m_strMainPath,GetWorkingDirectory());
+	if (!m_pStructureParser->StartParsing(m_strMainPath,GetWorkingDirectory())) m_bCanParse = TRUE;
 }
 
 void CLaTeXProject::OnProjectParsed()
 {
-	m_pStructureParser->GetStructureItems(&m_aStructureItems);
-	UpdateAllViews(NULL,COutputDoc::hintParsingFinished,(CObject*) & m_aStructureItems);
+	// ignore late messages from a project that has been closed already
+	const ParseResult Result = LastParseResult.exchange(ParseResult::None);
+	if (Result == ParseResult::None) return;
+
+	// The parser thread posted the message shortly before its end. Let it finish, before we possibly start
+	// the next one. This cannot dead lock, since the thread does not wait for us anymore.
+	WaitForSingleObject(m_pStructureParser->m_evtParsingDone,INFINITE);
+
+	// keep showing the last good structure, if parsing failed
+	if (Result == ParseResult::Succeeded)
+	{
+		m_pStructureParser->GetStructureItems(&m_aStructureItems);
+		UpdateAllViews(NULL,COutputDoc::hintParsingFinished,(CObject*) & m_aStructureItems);
+	}
+
 	m_bCanParse = TRUE;
+
+	// catch up on requests that came in while parsing
+	if (bReparseRequested) OnProjectParse();
 }
 
 void CLaTeXProject::SetCurrentStructureItem(int nIndex)
