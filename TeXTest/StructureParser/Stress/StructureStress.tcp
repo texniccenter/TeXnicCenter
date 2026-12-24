@@ -6,7 +6,7 @@ Version=4
 MainFile=StructureStress.tex
 UseBibTeX=1
 UseMakeIndex=0
-ActiveProfile=LaTeX => PDF
+ActiveProfile=LaTeX ⇨ PDF (2nd page, cairo)
 ProjectLanguage=de
 ProjectDialect=DE
 

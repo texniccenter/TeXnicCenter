@@ -103,6 +103,15 @@ private:
 	static UINT PopulateThread(LPVOID p);
 	void OnPopulateThread(const PredicateFunctionType& predicate);
 
+	/** Acquires the search semaphore from within the UI thread without causing a deadlock.
+
+		The populate thread holds the semaphore while sending messages to the list view.
+		The UI thread needs to answer them, or the populate thread never gets to release the semaphore.
+		So we keep processing sent messages while waiting. Always use this instead of
+		search_semaphore_.Lock() in the UI thread. Release with search_semaphore_.Unlock().
+	*/
+	void LockSearchFromUIThread();
+
 	static int TranslateCompareFunction(LPARAM l1, LPARAM l2, BibView* pane, 
 		const std::function<int (const BibItem& a, const BibItem& b)>& f);
 

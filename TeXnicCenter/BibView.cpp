@@ -260,7 +260,8 @@ void BibView::OnParsingFinished()
 {
 	::InterlockedExchange(&stop_search_,1);
 
-	search_semaphore_.Lock();
+	//Wait for OnPopulateThread being done.
+	LockSearchFromUIThread();
 	bib_items_.clear();
 
 	const StructureItemContainer &a = GetProject()->m_aStructureItems;
@@ -804,20 +805,45 @@ void BibView::OnPopulateThread( const PredicateFunctionType& predicate )
 	search_semaphore_.Unlock();
 }
 
+
+void BibView::LockSearchFromUIThread()
+{
+	const HANDLE hSemaphore = search_semaphore_;
+
+	//The populate thread owns the semaphore while it fills the list view. Every access to the list view
+	//is a SendMessage() to our UI thread. If we just waited here, both threads would wait for each other forever.
+	//Hence, we wake up for sent messages as well. MWMO_INPUTAVAILABLE makes sure that we do not miss
+	//those that arrived before we started to wait.
+	while (true)
+	{
+		const DWORD WaitResult = ::MsgWaitForMultipleObjectsEx(1, &hSemaphore, INFINITE, QS_SENDMESSAGE, MWMO_INPUTAVAILABLE);
+
+		//Did we get the semaphore? Then we are done.
+		if (WaitResult == WAIT_OBJECT_0) return;
+
+		//With one handle to wait for, WAIT_OBJECT_0 + 1 means that a sent message has arrived.
+		//Anything else is an error, and trying again would not help.
+		if (WaitResult != WAIT_OBJECT_0 + 1)
+		{
+			ASSERT(FALSE);
+			return;
+		}
+
+		//::PeekMessage() delivers the sent messages directly to their windows. All posted messages stay in the queue.
+		//This includes mouse and keyboard input, and thereby the commands that the user triggers with it.
+		//They are processed after we are done here.
+		MSG Msg;
+		::PeekMessage(&Msg, NULL, 0, 0, PM_NOREMOVE | PM_QS_SENDMESSAGE);
+	}
+}
+
+
 void BibView::OnDestroy()
 {
 	::InterlockedExchange(&stop_search_, 1);
 
-	MSG msg;
-
-	while (::WaitForSingleObject(search_semaphore_, 0) == WAIT_TIMEOUT) {
-		// Let the main window process remaining messages sent from
-		// OnPopulateThread, otherwise a dead lock may occur.
-		while (::PeekMessage(&msg, list_view_.m_hWnd, 0, 0, PM_REMOVE | PM_QS_SENDMESSAGE) > 0) {
-			::TranslateMessage(&msg);
-			::DispatchMessage(&msg);
-		}
-	}
+	//Wait for OnPopulateThread being done.
+	LockSearchFromUIThread();
 
 	WorkspacePaneBase::OnDestroy();
 }
