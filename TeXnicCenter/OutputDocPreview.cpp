@@ -106,6 +106,12 @@ int COutputDoc::GetPreviewText(CString& PreviewText, CodeDocument* pPreviewDoc)
 
 	//Start and end of selection, if any.
 	std::pair<long, long> SelectionRange(SCtrl.GetSelectionStart(), SCtrl.GetSelectionEnd());
+	
+	//Rectangular selections and similar do not count. We only accept regular stream selections.
+	if (SCtrl.GetSelectionMode() != SC_SEL_STREAM)
+	{
+		SelectionRange.first = SelectionRange.second = 0;
+	}
 
 	//Did the user select something?
 	if (SelectionRange.first == SelectionRange.second)
@@ -166,8 +172,10 @@ int COutputDoc::GetPreviewText(CString& PreviewText, CodeDocument* pPreviewDoc)
 			// We will establish new bookmarks below.
 			BookmarkStore& Store = pProject->GetBookmarkStore();
 			const std::vector<BookmarkId> BMarks = Store.FindByName(BookmarkStore::PreviewNamePattern);
-			for (auto it = BMarks.begin(); it != BMarks.end(); ++it)
+			for (auto it = BMarks.begin(); it != BMarks.end(); it++)
+			{
 				Store.Remove(*it);
+			}
 
 			//Create new bookmarks, such that they move with the text
 			pDoc->AddBookmark(StartLine, BookmarkStore::PreviewStartName);
