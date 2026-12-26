@@ -3268,6 +3268,7 @@ BEGIN
             MENUITEM "wenn gespeichert wird",       ID_PREVIEW_AUTO_SAVE
         END
         MENUITEM "Vorschauerstellung abbrechen", ID_PREVIEW_CANCEL
+        MENUITEM "Ausgabe der Vorschauerstellung anzeigen", ID_PREVIEW_SHOW_OUTPUT
         MENUITEM SEPARATOR
         MENUITEM "Aktuelle Vorlage bearbeiten", ID_PREVIEW_TEMPLATE_EDIT
         MENUITEM "Vorlagen von Hauptdatei erstellen", ID_PREVIEW_TEMPLATE_CREATE
@@ -5225,6 +5226,7 @@ BEGIN
     ID_PREVIEW_DPI_900      "Setzt den DPI-Platzhalter auf 900."
     ID_PREVIEW_DPI_1200     "Setzt den DPI-Platzhalter auf 1200."
     ID_PREVIEW_CANCEL       "Bricht die aktuelle Vorschauerstellung ab."
+    ID_PREVIEW_SHOW_OUTPUT  "Zeigt das Fenster mit der Ausgabe der Vorschauerstellung an."
 END
 
 STRINGTABLE
@@ -7639,6 +7641,7 @@ BEGIN
             MENUITEM "When Saving",                 ID_PREVIEW_AUTO_SAVE
         END
         MENUITEM "Cancel Preview Build",        40715
+        MENUITEM "Open Preview Output Window",  ID_PREVIEW_SHOW_OUTPUT
         MENUITEM SEPARATOR
         MENUITEM "Edit Current Template",       ID_PREVIEW_TEMPLATE_EDIT
         MENUITEM "Create Template from Main File", ID_PREVIEW_TEMPLATE_CREATE
@@ -9587,6 +9590,7 @@ BEGIN
     ID_PREVIEW_DPI_900      "Sets the DPI placeholder to 900."
     ID_PREVIEW_DPI_1200     "Sets the DPI placeholder to 1200."
     ID_PREVIEW_CANCEL       "Cancels current preview generation."
+    ID_PREVIEW_SHOW_OUTPUT  "Opens the window with the output of the preview build."
 END
 
 STRINGTABLE

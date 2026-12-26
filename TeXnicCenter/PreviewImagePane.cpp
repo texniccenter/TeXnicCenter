@@ -67,6 +67,8 @@ BEGIN_MESSAGE_MAP(PreviewImagePane, WorkspacePane)
 	ON_UPDATE_COMMAND_UI(ID_PREVIEW_CANCEL, &PreviewImagePane::OnUpdateCancel)
 	ON_COMMAND(ID_PREVIEW_CANCEL, &PreviewImagePane::OnCancel)
 
+	ON_COMMAND(ID_PREVIEW_SHOW_OUTPUT, &PreviewImagePane::OnShowOutput)
+
 	ON_COMMAND(ID_PREVIEW_TEMPLATE_EDIT, &PreviewImagePane::OnTemplateEdit)
 	ON_COMMAND(ID_PREVIEW_TEMPLATE_CREATE, &PreviewImagePane::OnTemplateCreate)
 	ON_COMMAND(ID_PREVIEW_TEMPLATE_SCAN, &PreviewImagePane::OnTemplateScan)
@@ -269,6 +271,13 @@ void PreviewImagePane::OnUpdateCancel(CCmdUI* pCmdUI)
 void PreviewImagePane::OnCancel()
 {
 	CancelPreviewBuild(false);
+}
+
+
+void PreviewImagePane::OnShowOutput()
+{
+	CMainFrame* pMainFrame = dynamic_cast<CMainFrame*>(AfxGetMainWnd());
+	if (pMainFrame) pMainFrame->ActivateOutputTab(CMainFrame::outputTabPreviewBuildResult);
 }
 
 

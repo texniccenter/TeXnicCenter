@@ -87,6 +87,11 @@ protected:
 	void OnUpdateCancel(CCmdUI* pCmdUI);
 	void OnCancel();
 
+	///Opens the output window of the preview build, which helps to understand errors.
+	///A similar command exists in the main menu for toggling the preview output window.
+	///By design, we just open it here.
+	void OnShowOutput();
+
 	void OnTemplateEdit();
 	void OnTemplateCreate();
 	void OnTemplateScan();
