@@ -48,12 +48,15 @@ static char THIS_FILE[] = __FILE__;
 COutputFilter::COutputFilter(BOOL bAutoDelete /*= FALSE*/)
 		: CWorkerThread(bAutoDelete)
 		, m_pView(NULL)
+		, m_hOutput(NULL)
         , processLineEvent_(FALSE, FALSE)
 {
 }
 
 COutputFilter::~COutputFilter()
 {
+	// Make sure we close our output handle
+	if (m_hOutput) ::CloseHandle(m_hOutput);
 }
 
 BOOL COutputFilter::Create(PHANDLE phFilterInput,

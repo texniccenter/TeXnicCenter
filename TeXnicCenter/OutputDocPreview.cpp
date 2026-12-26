@@ -126,7 +126,7 @@ int COutputDoc::GetPreviewText(CString& PreviewText, CodeDocument* pPreviewDoc)
 		{
 			//Make sure the corresponding doc is open (possibly open it in background)
 			CodeDocument* pBackgroundDoc = static_cast<CodeDocument*>(theApp.OpenLatexDocument(
-				Store.ToAbsolute(Store.GetKey(BMarks[0])), FALSE, -1, FALSE, FALSE, TRUE));
+				Store.ToAbsolute(Store.GetKey(BMarks[0])), FALSE, -1, FALSE, FALSE, FALSE));
 			if (!pBackgroundDoc) return -1;
 
 			//Get the positions for these bookmarks.
@@ -506,6 +506,9 @@ bool COutputDoc::DoPreviewRun()
 
 	//The following steps need to be all successful. If not, fast mode is disabled, and we leave here.
 	bool bSuccess(true);
+
+	//A previous run may be done already, but its thread needs a moment to end.
+	m_preview_builder.WaitForThread(100);
 
 	//Kill a still running preview run.
 	if (m_preview_builder.IsStillRunning())

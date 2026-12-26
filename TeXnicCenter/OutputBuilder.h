@@ -49,6 +49,7 @@ class COutputBuilder : public CWorkerThread
 // construction/destruction
 public:
 	COutputBuilder();
+	virtual ~COutputBuilder();
 
 // operations
 public:
@@ -117,6 +118,20 @@ public:
 	currently running process.
 	 */
 	BOOL CancelExecution();
+
+	/** Cancels the build and waits until its thread has finished.
+
+		Call this from the UI thread only. We keep handling messages sent by
+		the build threads while waiting, since they write to the output view.
+		Otherwise, both sides would wait for each other forever.
+
+		@param Timeout
+		Maximum time to wait in milliseconds.
+
+		@return
+		True, if the thread is not running anymore. False on timeout.
+	*/
+	bool CancelAndWait(const DWORD Timeout = 2000);
 
 	/**
 	Returns whether the last build was canceled or not.

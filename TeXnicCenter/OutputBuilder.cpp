@@ -57,9 +57,18 @@ COutputBuilder::COutputBuilder()
 		: CWorkerThread(FALSE)
 		,m_pView(NULL)
 		,m_pProfile(NULL)
+		,m_hCurrentProcess(NULL)
 		,m_bCancel(FALSE)
 {
 }
+
+
+COutputBuilder::~COutputBuilder()
+{
+	//The thread does not close its handle, see Create().
+	if (m_hThread != INVALID_HANDLE_VALUE) CloseHandle();
+}
+
 
 BOOL COutputBuilder::Create(int nMode,
                             COutputDoc* pDoc, COutputView* pView,
@@ -67,6 +76,16 @@ BOOL COutputBuilder::Create(int nMode,
                             BOOL bRunBibTex,BOOL bRunMakeIndex,
                             int nPriority /*= THREAD_PRIORITY_BELOW_NORMAL*/)
 {
+	// never touch the attributes of a running build
+	if (IsStillRunning()) return FALSE;
+
+	// release handle of the previous thread
+	if (m_hThread != INVALID_HANDLE_VALUE) CloseHandle();
+
+	// reset this before the thread starts, otherwise we could lose an early cancel
+	m_bCancel = FALSE;
+	m_hCurrentProcess = NULL;
+
 	m_nMode = nMode;
 
 	m_pDoc = pDoc;
@@ -104,7 +123,8 @@ BOOL COutputBuilder::Create(int nMode,
 	// initialize attributes
 	m_strLatexResult.Empty();
 
-	return CWorkerThread::Create(TRUE,nPriority);
+	// we close the handle ourselves, since CancelAndWait() needs it until the thread has ended
+	return CWorkerThread::Create(FALSE, nPriority);
 }
 
 BOOL COutputBuilder::BuildAll(COutputDoc* pDoc, COutputView* pView,
@@ -137,15 +157,45 @@ BOOL COutputBuilder::BuildPreview(COutputDoc* pDoc, COutputView* pView, const CP
 BOOL COutputBuilder::CancelExecution()
 {
 	m_bCancel = true;
+	if (!m_hCurrentProcess) return FALSE;
 	return ::TerminateProcess(m_hCurrentProcess, ~0U);
 }
+
+
+bool COutputBuilder::CancelAndWait(const DWORD Timeout /*= 10000*/)
+{
+	const ULONGLONG StartTime = ::GetTickCount64();
+
+	while (IsStillRunning())
+	{
+		if (::GetTickCount64() - StartTime >= Timeout)
+		{
+			TRACE0("Build thread did not finish in time after cancelling\n");
+			return false;
+		}
+
+		//We cancel repeatedly, since the thread may have been just about to start
+		// a process when we tried the last time.
+		CancelExecution();
+
+		//Wait for the end of the thread, or for a message sent by one of the threads.
+		::MsgWaitForMultipleObjectsEx(1, &m_hThread, 50, QS_SENDMESSAGE, MWMO_INPUTAVAILABLE);
+
+		//This handles sent messages only. User input and posted messages stay in the queue,
+		// so nobody can start a new build while we are waiting.
+		MSG Msg;
+		::PeekMessage(&Msg, NULL, 0, 0, PM_NOREMOVE | PM_QS_SENDMESSAGE);
+	}
+
+	return true;
+}
+
 
 UINT COutputBuilder::Run()
 {
 	m_strLatexResult.Empty();
 	bibtex_result_.Empty();
 	current_process_name_.Empty();
-	m_bCancel = FALSE;
 
 	// valid profile available?
 	if (!m_pProfile)
@@ -259,7 +309,7 @@ BOOL COutputBuilder::RunLatex()
 	if (!p)
 	{
 		::CloseHandle(hOutput);
-		filter.Terminate(0);
+		filter.WaitForThread();
 		filter.CloseHandle();
 		TCHAR systemError[100];
 		::FormatMessage(
@@ -281,6 +331,7 @@ BOOL COutputBuilder::RunLatex()
 	//	m_dwProcessGroupId = p->GetProcessID();
 	m_hCurrentProcess = p->GetProcessHandle();
 	p->WaitForProcess();
+	m_hCurrentProcess = NULL;
 	delete p;
 	::CloseHandle(hOutput);
 	filter.WaitForThread();
@@ -321,7 +372,7 @@ BOOL COutputBuilder::RunBibTex()
 	if (!p)
 	{
 		::CloseHandle(hOutput);
-		filter.Terminate(0);
+		filter.WaitForThread();
 		filter.CloseHandle();
 		TCHAR systemError[100];
 		::FormatMessage(
@@ -342,6 +393,7 @@ BOOL COutputBuilder::RunBibTex()
 
 	m_hCurrentProcess = p->GetProcessHandle();
 	p->WaitForProcess();
+	m_hCurrentProcess = NULL;
 	delete p;
 	::CloseHandle(hOutput);
 	filter.WaitForThread();
@@ -375,7 +427,7 @@ BOOL COutputBuilder::RunMakeIndex()
 	if (!p)
 	{
 		::CloseHandle(hOutput);
-		filter.Terminate(0);
+		filter.WaitForThread();
 		filter.CloseHandle();
 		TCHAR systemError[100];
 		::FormatMessage(
@@ -396,6 +448,7 @@ BOOL COutputBuilder::RunMakeIndex()
 
 	m_hCurrentProcess = p->GetProcessHandle();
 	p->WaitForProcess();
+	m_hCurrentProcess = NULL;
 	delete p;
 	::CloseHandle(hOutput);
 	filter.WaitForThread();

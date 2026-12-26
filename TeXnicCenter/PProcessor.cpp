@@ -220,12 +220,14 @@ BOOL CPProcessor::Execute(CPlaceholderInfo PInfo, HANDLE hOutput, PHANDLE phProc
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 		// wait for process
 		m_dwProcessGroupId = p.GetProcessID();
-		if (phProcess)
-			*phProcess = p.GetProcessHandle();
+		if (phProcess) *phProcess = p.GetProcessHandle();
 		dwExitCode = p.WaitForProcess();
+		// handle becomes invalid with the end of this block
+		if (phProcess) *phProcess = NULL;
 	}
 	catch (...)
 	{
+		if (phProcess) *phProcess = NULL;
 		dwExitCode = ~0U;
 	}
 

@@ -614,6 +614,10 @@ void COutputDoc::CancelBuilds(const bool bCompilation /*= true*/, const bool bPr
 			CFile::SetStatus(LastWaitForFileChangePath, Status);
 		}
 	}
+
+	//Wait for the threads to finish. They use our data and the output views.
+	if (bCompilation) m_builder.CancelAndWait();
+	if (bPreview) m_preview_builder.CancelAndWait();
 }
 
 

@@ -2297,6 +2297,9 @@ void CMainFrame::UpdateFrameTitle()
 
 void CMainFrame::OnDestroy()
 {
+	// The build threads write to the output views. Stop them while these windows still exist.
+	if (output_doc_) output_doc_->CancelBuilds();
+
 	CMDIFrameWndEx::OnDestroy();
 
 	if (taskBarList_)
