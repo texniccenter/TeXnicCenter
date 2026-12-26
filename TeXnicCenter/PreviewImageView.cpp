@@ -84,8 +84,8 @@ void CPreviewImageView::OnPaint()
 	CDC MemoryDC;
 	if (!MemoryDC.CreateCompatibleDC(&dc)) return;
 	CBitmap Bitmap;
-	Bitmap.CreateCompatibleBitmap(&dc, FullClientRect.Width(), FullClientRect.Height());
-	MemoryDC.SelectObject(&Bitmap);
+	if (!Bitmap.CreateCompatibleBitmap(&dc, FullClientRect.Width(), FullClientRect.Height())) return;
+	CBitmap* pPreviousBitmap = MemoryDC.SelectObject(&Bitmap);
 
 	// Fill the entire dc with white
 	MemoryDC.FillSolidRect(&FullClientRect, RGB(255, 255, 255));
@@ -130,6 +130,9 @@ void CPreviewImageView::OnPaint()
 
 	//Copy prepared bitmap in one step to the screen device context
 	dc.BitBlt(0, 0, FullClientRect.Width(), FullClientRect.Height(), &MemoryDC, 0, 0, SRCCOPY);
+
+	//Bitmap gets destroyed before MemoryDC, and must not be selected at that point.
+	MemoryDC.SelectObject(pPreviousBitmap);
 }
 
 
