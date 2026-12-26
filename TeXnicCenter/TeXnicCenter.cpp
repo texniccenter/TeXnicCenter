@@ -1593,7 +1593,7 @@ BOOL AddDestination(CJumpList& jumpList, CString strCategory, CString strFileNam
 		}
 	}
 
-	return jumpList.AddDestination(strCategory, shellLinkPtr.Detach());
+	return jumpList.AddDestination(strCategory, shellLinkPtr);
 }
 
 void CTeXnicCenterApp::UpdateJumpList()
