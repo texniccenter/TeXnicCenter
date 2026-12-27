@@ -34,6 +34,7 @@
 
 #include "stdafx.h"
 
+#include <array>
 #include <vector>
 
 #include "resource.h"
@@ -319,12 +320,13 @@ void COutputWizard::LookForDistribution()
 	//
 	// We prefer mikTeX 2.5 over mikTeX 2.4, i.e., newer versions are prefered
 	//
-	//	==> Tested with miktex up to version 2.7
+	//	==> Tested with miktex up to version 25.12 12/31/2025
 	//
 	CString strPath = FindMiKTeXInstallLocation();
 
 	// Look for TeX Live: tested with TeX Live 2008
-	if (strPath.IsEmpty()) {
+	if (strPath.IsEmpty())
+	{
 		strPath = FindTeXLiveInstallLocation();
 
 		if (!strPath.IsEmpty())
@@ -333,7 +335,9 @@ void COutputWizard::LookForDistribution()
 			distribution_ = Unknown;
 	}
 	else
+	{
 		distribution_ = MiKTeX;
+	}
 
 	//Did we find a path?
 	if (strPath.IsEmpty())
@@ -1147,39 +1151,47 @@ const CString COutputWizard::FindMiKTeXInstallLocation()
 
 	// Known (future) MiKTeX versions - prefering newer ones
 	const CString versions[] = {
+		_T("MiKTeX"),
 		_T("MiKTeX 2.9"),
 		_T("MiKTeX 2.8"),
 		_T("MiKTeX 2.7")
 	};
 
-	// Possible locations in the registry - as of today (30th July 2011), a 64 Bit mikTeX 2.9 writes its uninstall info into the first path
+	// Possible locations in the registry - as of today (27th December 2026), a 64 Bit mikTeX 2.9 writes its uninstall info into the first path
 	const CString registrylocations[] = {
 		_T("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"),
 		_T("Software\\Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\")
 	};
 
+	//Possible roots. User settings are prefered.
+	const HKEY registryroots[] = {HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
+
 	const int NumVersions = sizeof(versions) / sizeof(*versions);
 	const int NumRegLoc = sizeof(registrylocations) / sizeof(*registrylocations);
+	const int NumRegRoots = sizeof(registryroots) / sizeof(*registryroots);
 
 	for (int i = 0; i < NumVersions; i++)
 	{
 		for(int j = 0; j < NumRegLoc; j++)
 		{
-			const CString key = registrylocations[j] + versions[i];
-
-			if (reg.Open(HKEY_LOCAL_MACHINE, key ,KEY_READ) == ERROR_SUCCESS)
+			for(int k = 0; k < NumRegRoots; k++)
 			{
-				TCHAR path[MAX_PATH];
-				ULONG length = MAX_PATH;
+				const CString key = registrylocations[j] + versions[i];
 
-				if (reg.QueryStringValue(_T("InstallLocation"),path,&length) == ERROR_SUCCESS)
+				if (reg.Open(registryroots[k], key, KEY_READ) == ERROR_SUCCESS)
 				{
-					path[length] = 0;
-					paths.push_back(CPathTool::Cat(path, mikbin64)); //We prefer a 64 Bit version, if available
-					paths.push_back(CPathTool::Cat(path, mikbin));
-				}
+					TCHAR path[MAX_PATH];
+					ULONG length = MAX_PATH;
 
-				reg.Close();
+					if (reg.QueryStringValue(_T("InstallLocation"),path,&length) == ERROR_SUCCESS)
+					{
+						path[length] = 0;
+						paths.push_back(CPathTool::Cat(path, mikbin64)); //We prefer a 64 Bit version, if available
+						paths.push_back(CPathTool::Cat(path, mikbin));
+					}
+
+					reg.Close();
+				}
 			}
 		}
 	}
@@ -1213,59 +1225,48 @@ const CString COutputWizard::FindMiKTeXInstallLocation()
 
 const CString COutputWizard::FindTeXLiveInstallLocation()
 {
-	CString strPath;
+	//Searching for registered viewers / editors of TeXLive
+	std::array<CString, 7> Years = {_T("2030"), _T("2029"), _T("2028"), _T("2027"), _T("2026"), _T("2025"), _T("2024")};
+	std::array<CString, 3> Progs = {_T("TL.DVIOUT.view."), _T("TL.PSViewer.view."), _T("TL.TeXworks.edit.")};
+
 	ATL::CRegKey reg;
-
-	if (reg.Open(HKEY_LOCAL_MACHINE,_T("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\TeXLive"),KEY_READ) == ERROR_SUCCESS)
+	for (const auto& Year : Years)
 	{
-		ULONG length = MAX_PATH;
-
-		if (reg.QueryStringValue(_T("UninstallString"),strPath.GetBuffer(length),&length) == ERROR_SUCCESS)
+		for (const auto& Prog : Progs)
 		{
-			strPath.ReleaseBuffer(length);
-			strPath.Trim(_T('"')); // Remove the leading and trailing "
+			//HKEY_CURRENT_USER\Software\Classes\TL.DVIOUT.view.2026\shell\open\command
+			const CString key = CString(_T("Software\\Classes\\")) + Prog + Year + CString(_T("\\shell\\open\\command"));
 
-			int index;
-			bool found = false;
-			CString path;
-
-			while ((index = strPath.ReverseFind(_T('\\'))) != -1 && !found)
+			if (reg.Open(HKEY_CURRENT_USER, key, KEY_READ) == ERROR_SUCCESS)
 			{
-				strPath.Delete(index,strPath.GetLength() - index);
-				path = CPathTool::Cat(strPath,_T("bin\\win32"));
+				CString strPath;
+				ULONG length = MAX_PATH;
 
-				if (CPathTool::Exists(CPathTool::Cat(path,_T("latex.exe"))))
-					found = true;
-			}
+				if (reg.QueryStringValue(_T(""), strPath.GetBuffer(length), &length) == ERROR_SUCCESS) //"" means (Default) value
+				{
+					strPath.ReleaseBuffer(length);
 
-			if (found)
-				strPath = path;
-			else
-				strPath.Empty();
+					//"C:\Work\texlive\2026\bin\windows\dviout.exe" "%1"
+					const int index = strPath.ReverseFind(_T('\\'));
+					if (index != -1)
+					{
+						strPath.Delete(index,strPath.GetLength() - index);
+						strPath.Trim(_T('"')); // Remove the leading and trailing "
+						if (CPathTool::Exists(CPathTool::Cat(strPath, _T("latex.exe"))))
+						{
+							reg.Close();
+							distribution_name_ = CString(_T("TeX Live ")) + Year;
+							return strPath;
+						}
+					}
+				}
 
-			length = 0;
-			
-			LPCTSTR const key = _T("DisplayName");
-			CString name;
-
-			if (reg.QueryStringValue(key,0,&length) == ERROR_SUCCESS)
-			{
-				if (reg.QueryStringValue(key,name.GetBuffer(length),&length) == ERROR_SUCCESS)
-					name.ReleaseBuffer(length);
-				else
-					name.ReleaseBuffer(0);
-
-				distribution_name_ = name;
+				reg.Close();
 			}
 		}
-		else
-			strPath.ReleaseBuffer(0);
 	}
 
-	if (!strPath.IsEmpty() && distribution_name_.IsEmpty())
-		distribution_name_ = _T("TeX Live");
-
-	return strPath;
+	return CString();
 }
 
 const CString& COutputWizard::GetDistributionName() const
