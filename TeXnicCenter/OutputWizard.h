@@ -159,6 +159,8 @@ private:
 	void AssignPDFViewer(CProfile &p, const CString& path);
 	void AssignPDFViewer(CProfile& p);
 	void SetupGenericPDF(CProfile &p);
+	void SetupPreviewDVI(CProfile& p);
+	void SetupPreviewPDF(CProfile& p);
 
 	/** \c true if latex has been found. */
 	bool m_bLatexInstalled;

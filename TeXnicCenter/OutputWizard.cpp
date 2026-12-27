@@ -324,7 +324,7 @@ void COutputWizard::LookForDistribution()
 	//
 	CString strPath = FindMiKTeXInstallLocation();
 
-	// Look for TeX Live: tested with TeX Live 2008
+	// Look for TeX Live: tested with TeX Live 2026
 	if (strPath.IsEmpty())
 	{
 		strPath = FindTeXLiveInstallLocation();
@@ -784,6 +784,8 @@ void COutputWizard::GenerateOutputProfiles()
 				SetupYAP(p);
 			}
 
+			SetupPreviewDVI(p);
+
 			// add profile to map
 			m_profiles.Add(strProfile,p);
 		}
@@ -814,6 +816,7 @@ void COutputWizard::GenerateOutputProfiles()
 				p.SetLaTeXArguments(strPDFLatexOptions); // Use PDF arguments
 
 				AssignPDFViewer(p);
+				SetupPreviewDVI(p);
 
 				m_profiles.Add(strProfile,p);
 			}
@@ -840,6 +843,7 @@ void COutputWizard::GenerateOutputProfiles()
 				GetDistributionFilePath(_T("latex.exe")),dviOptions);
 			SetupBibTeX(p);
 			SetupMakeIndex(p);
+			SetupPreviewDVI(p);
 
 			// add post processor dvips
 			CPProcessor pp(
@@ -900,6 +904,7 @@ void COutputWizard::GenerateOutputProfiles()
 										  _T("latex.exe")),strLatexOptions);
 			SetupBibTeX(p);
 			SetupMakeIndex(p);
+			SetupPreviewDVI(p);
 
 			// add post processor dvips
 			CPProcessor ppDVIPS(
@@ -1123,6 +1128,7 @@ void COutputWizard::GeneratePDFProfile( const CString& name, const CString& strP
 		p.SetLatexPath(GetDistributionFilePath(latexFileName),strPDFLatexOptions);
 		SetupBibTeX(p);
 		SetupMakeIndex(p);
+		SetupPreviewPDF(p);
 
 		// add viewer settings
 		AssignPDFViewer(p,viewer_path);
@@ -1303,4 +1309,57 @@ void COutputWizard::SetupMakeIndex(CProfile &p)
 {
 	p.SetMakeIndexPath(GetDistributionFilePath(_T("makeindex.exe")),
 		_T("\"%tm.idx\" -t \"%tm.ilg\" -o \"%tm.ind\""));
+}
+
+void COutputWizard::SetupPreviewDVI(CProfile& p)
+{
+	p.SetPreviewImagePath(_T("%dm\\txcpreview\\preview.png"));
+
+	CPProcessorArray& PreviewProcs = p.GetPreviewProcessorArray();
+	PreviewProcs.RemoveAll();
+
+	CPProcessor CopyA = CPProcessor(_T("Copy aux file"),
+								   _T("cmd.exe"),
+								   _T("/c \"copy /y ..\\%tm.aux preview.aux\""));
+
+	CPProcessor LaTeX = CPProcessor(_T("LaTeX"),
+								   GetDistributionFilePath(_T("latex.exe")),
+								   _T("-jobname=preview -include-directory=.. -shell-escape -interaction=nonstopmode \"%wp\""));
+
+	CPProcessor DVIPN = CPProcessor(_T("dvipng"),
+								   GetDistributionFilePath(_T("dvipng.exe")),
+								   _T("-D %DPI -o preview.png preview.dvi"));
+	
+	PreviewProcs.Add(CopyA);
+	PreviewProcs.Add(LaTeX);
+	PreviewProcs.Add(DVIPN);
+}
+
+void COutputWizard::SetupPreviewPDF(CProfile& p)
+{
+	p.SetPreviewImagePath(_T("%dm\\txcpreview\\preview.png"));
+
+	CPProcessorArray& PreviewProcs = p.GetPreviewProcessorArray();
+	PreviewProcs.RemoveAll();
+
+	CPProcessor CopyA = CPProcessor(_T("Copy aux file"),
+								 _T("cmd.exe"),
+								 _T("/c \"copy /y ..\\%tm.aux preview.aux\""));
+
+	CPProcessor LaTeX = CPProcessor(_T("LaTeX"),
+								 GetDistributionFilePath(_T("pdflatex.exe")),
+								 _T("-jobname=preview -include-directory=.. -shell-escape -interaction=nonstopmode \"%wp\""));
+
+	CPProcessor PDFCR = CPProcessor(_T("pdfcrop"),
+								 GetDistributionFilePath(_T("pdfcrop.exe")),
+								 _T("--verbose --hires preview.pdf"));
+
+	CPProcessor CAIRO = CPProcessor(_T("pdftocairo"),
+								 GetDistributionFilePath(_T("pdftocairo.exe")),
+								 _T("-png -singlefile -r %DPI preview-crop.pdf preview"));
+
+	PreviewProcs.Add(CopyA);
+	PreviewProcs.Add(LaTeX);
+	PreviewProcs.Add(PDFCR);
+	PreviewProcs.Add(CAIRO);
 }
