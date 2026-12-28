@@ -2,6 +2,7 @@
 #include "resource.h"
 #include "BibItem.h"
 #include "BibView.h"
+#include "global.h"
 #include "navigatorview.h"
 #include "LatexProject.h"
 #include "OleDrop.h"
@@ -86,6 +87,7 @@ IMPLEMENT_DYNAMIC(BibView, WorkspacePaneBase)
 BibView::BibView()
 : search_timer_enabled_(false)
 , dragged_item_(-1)
+, bSelectionChangePending(false)
 , search_flags_(0)
 , stop_search_(0)
 , search_semaphore_(1,1)
@@ -115,6 +117,8 @@ BEGIN_MESSAGE_MAP(BibView, WorkspacePaneBase)
 	ON_UPDATE_COMMAND_UI(ID_BIBTEX_KEY, &BibView::OnUpdateSearchOptions)
 	ON_NOTIFY(NM_DBLCLK, ListID, &BibView::OnNMDblClk)
 	ON_NOTIFY(LVN_ITEMCHANGED, ListID, &BibView::OnLvnItemChanged)
+	ON_NOTIFY(NM_SETFOCUS, ListID, &BibView::OnNMSetFocus)
+	ON_MESSAGE(AfxUserMessages::BibViewSelectionChanged, &BibView::OnSelectionChanged)
 	ON_COMMAND(IDOK, &BibView::OnEnter)
 	ON_WM_DESTROY()
 END_MESSAGE_MAP()
@@ -177,8 +181,8 @@ int BibView::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	using namespace std;
 	using namespace placeholders;
 
-	MapKeyStateToFormat(0,CLaTeXProject::FormatRef); // No addition key pressed while dragging, output \cite{key}
-	MapKeyStateToFormat(MK_CONTROL,bind(&StructureItem::GetLabel,_1)); // Just the label
+	MapKeyStateToFormat(0,CLaTeXProject::FormatRef); // No addition key pressed while dragging, output \cite{key} or \cite{key1, key2}
+	MapKeyStateToFormat(MK_CONTROL,CLaTeXProject::FormatLabel); // Just the labels
 	
 	MapKeyStateToMessage(0,ID_ITEM_INSERT_REF);
 	MapKeyStateToMessage(MK_CONTROL,ID_ITEM_INSERT_LABEL);
@@ -267,14 +271,15 @@ void BibView::OnParsingFinished()
 	const StructureItemContainer &a = GetProject()->m_aStructureItems;
 
 	list_view_.SetRedraw(FALSE);
+	//The entries refer to the old bib_items_. We remove them now, such that nobody gets a wrong item from them.
+	//Removing the groups does not do that: the entries would stay in the list without a group.
+	list_view_.DeleteAllItems();
 	list_view_.RemoveAllGroups();
 
 	//Tino: Check this.
 	// Windows XP specific: after we removed all the groups we need
 	// to reenable the group view
 	list_view_.EnableGroupView(TRUE);
-
-	list_view_.SetRedraw();
 
 	std::hash<std::basic_string<TCHAR> > hasher;
 
@@ -318,6 +323,8 @@ void BibView::OnParsingFinished()
 		}
 	}
 
+	list_view_.SetRedraw();
+
 	search_semaphore_.Unlock();
 
 	Populate(EveryItem);
@@ -339,7 +346,8 @@ void BibView::ShowContextMenu(CPoint& point)
 
 		if (item != -1 && list_view_.GetItemRect(item,rect,LVIR_LABEL)) {
 			list_view_.ClientToScreen(rect);
-			theApp.GetContextMenuManager()->ShowPopupMenu(IDR_POPUP_ITEM,rect.right,rect.bottom,&list_view_);
+			UpdateProjectSelection();
+			theApp.GetContextMenuManager()->ShowPopupMenu(IDR_POPUP_BIBITEM,rect.right,rect.bottom,&list_view_);
 		}
 	}
 	else {
@@ -355,7 +363,8 @@ void BibView::ShowContextMenu(CPoint& point)
 			list_view_.SetRedraw();
 			list_view_.Invalidate();
 
-			theApp.GetContextMenuManager()->ShowPopupMenu(IDR_POPUP_ITEM,point.x,point.y,&list_view_);
+			UpdateProjectSelection();
+			theApp.GetContextMenuManager()->ShowPopupMenu(IDR_POPUP_BIBITEM,point.x,point.y,&list_view_);
 		}
 		else
 			theApp.m_pMainWnd->SendMessage(AFX_WM_TOOLBARMENU, 0,MAKELPARAM(point.x,point.y));
@@ -483,14 +492,13 @@ void BibView::Populate()
 
 void BibView::OnLvnBeginDrag(NMHDR* nm, LRESULT*)
 {
-	NMLISTVIEW* p = reinterpret_cast<NMLISTVIEW*>(nm);
-	ASSERT(p->iItem != -1);
+	UNUSED_ALWAYS(nm);
+	ASSERT(reinterpret_cast<NMLISTVIEW*>(nm)->iItem != -1);
 
-	BibItemContainerType::size_type pos = static_cast<BibItemContainerType::size_type>
-		(list_view_.GetItemData(p->iItem));
-	const StructureItem& item = GetProject()->GetStructureItems()[bib_items_[pos].structure_item_index];
+	//We drag all selected entries. The project may not know the latest selection yet, so we tell it first.
+	UpdateProjectSelection();
+	SetDraggedItems(GetProject()->GetSelectedStructureItems());
 
-	SetDraggedItem(new StructureItem(item));
 	DWORD result;
 	DoDragDrop(DROPEFFECT_COPY,&result);
 }
@@ -631,6 +639,7 @@ void BibView::StartSearch()
 		if (text.IsEmpty()) {
 			// Avoid unnecessary list view refill
 			if (list_view_.GetItemCount() != static_cast<int>(bib_items_.size())) {
+				list_view_.SetItemState(-1,0,LVIS_SELECTED); // The refill loses the selection, let the project know
 				Populate(EveryItem);
 				static_cast<CFrameWnd*>(AfxGetMainWnd())->SetMessageText(AFX_IDS_IDLEMESSAGE);
 			}
@@ -638,6 +647,7 @@ void BibView::StartSearch()
 		else {
 			static_cast<CFrameWnd*>(AfxGetMainWnd())->SetMessageText(IDS_SEARCHING);
 			populate_was_search_ = true;
+			list_view_.SetItemState(-1,0,LVIS_SELECTED); // The refill loses the selection, let the project know
 
 			text.MakeLower();
 			using namespace std;
@@ -674,8 +684,10 @@ void BibView::OnEnter()
 		StartSearch();
 	}
 	else {
-		if (ctrl_pressed) // Insert \cite on Ctrl+Enter
+		if (ctrl_pressed) { // Insert \cite on Ctrl+Enter
+			UpdateProjectSelection();
 			AfxGetMainWnd()->SendMessage(WM_COMMAND,ID_ITEM_INSERT_REF);
+		}
 		else // otherwise go to the item and show it in the editor
 			GotoItem();
 	}
@@ -683,6 +695,7 @@ void BibView::OnEnter()
 
 void BibView::GotoItem()
 {
+	UpdateProjectSelection();
 	AfxGetMainWnd()->PostMessage(WM_COMMAND,ID_ITEM_GOTO);
 }
 
@@ -690,10 +703,66 @@ void BibView::OnLvnItemChanged(NMHDR* nm, LRESULT*)
 {
 	LPNMLISTVIEW p = reinterpret_cast<LPNMLISTVIEW>(nm);
 
-	if (p->uChanged & LVIF_STATE && p->iItem != -1 && p->uNewState & LVIS_SELECTED)
-		GetProject()->SetCurrentStructureItem(static_cast<int>
-			(bib_items_[list_view_.GetItemData(p->iItem)].structure_item_index));
+	//Has the entry been selected or deselected?
+	// - uChanged & LVIF_STATE: the notification is about the state of the entry, not about its text or image.
+	// - uOldState ^ uNewState: XOR keeps the bits that differ between the old and the new state.
+	//   With & LVIS_SELECTED we look at the selection bit only, and ignore changes of the focus, for example.
+	//We have nothing to do, if a message is on its way already.
+	if ((p->uChanged & LVIF_STATE) && ((p->uOldState ^ p->uNewState) & LVIS_SELECTED) && (!bSelectionChangePending))
+	{
+		//Selecting many entries leads to one notification per entry. Reading the entire selection each time would be slow.
+		//Hence, we post a message to ourselves for the first notification only. It arrives after all the others,
+		//and OnSelectionChanged() then reads the selection just once.
+		//If posting fails, the flag stays false, such that the next notification tries again.
+		bSelectionChangePending = (PostMessage(AfxUserMessages::BibViewSelectionChanged) != FALSE);
+	}
 }
+
+
+void BibView::OnNMSetFocus(NMHDR* /*nm*/, LRESULT*)
+{
+	//Another view might have been active before. From now on, the commands shall work on our selection.
+	UpdateProjectSelection();
+}
+
+
+LRESULT BibView::OnSelectionChanged(WPARAM, LPARAM)
+{
+	bSelectionChangePending = false;
+	UpdateProjectSelection();
+
+	return 0;
+}
+
+
+void BibView::UpdateProjectSelection()
+{
+	//The view exists without a project as well.
+	if (!IsAttached()) return;
+
+	GetProject()->SetSelectedStructureItems(GetSelectedItemIndices());
+}
+
+
+std::vector<int> BibView::GetSelectedItemIndices()
+{
+	std::vector<int> ItemIndices;
+	ItemIndices.reserve(list_view_.GetSelectedCount());
+
+	//We take the entries in the order of their rows. With several bib-files, this can differ from the visible order,
+	//since the list shows one group per file. Getting the visible order would cost extra time.
+	for (int Row = list_view_.GetNextItem(-1, LVNI_SELECTED); Row != -1; Row = list_view_.GetNextItem(Row, LVNI_SELECTED))
+	{
+		//Each row knows the position of its entry in bib_items_.
+		const BibItemContainerType::size_type Position = static_cast<BibItemContainerType::size_type>(list_view_.GetItemData(Row));
+		ASSERT(Position < bib_items_.size());
+
+		ItemIndices.push_back(static_cast<int>(bib_items_[Position].structure_item_index));
+	}
+
+	return ItemIndices;
+}
+
 
 BOOL BibView::PreTranslateMessage(MSG* pMsg)
 {

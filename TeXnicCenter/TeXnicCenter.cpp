@@ -607,6 +607,7 @@ void CTeXnicCenterApp::PreLoadState()
 {
 	GetContextMenuManager()->AddMenu(STE_POPUP_EDITOR, IDR_POPUP_EDITOR);
 	GetContextMenuManager()->AddMenu(STE_POPUP_ITEM, IDR_POPUP_ITEM);
+	GetContextMenuManager()->AddMenu(STE_POPUP_BIBITEM, IDR_POPUP_BIBITEM);
 	GetContextMenuManager()->AddMenu(STE_POPUP_MAINWINDOWAREA, IDR_POPUP_MDICLIENT);
 }
 

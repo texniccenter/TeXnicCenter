@@ -64,6 +64,21 @@ namespace {
 	{
 		return CPathTool::GetFileTitle(text);
 	}
+
+
+	///Applies Format to each item and puts every result on its own line, since each file needs its own command.
+	CString FormatEachItem(const StructureItemContainer& Items, const std::function<CString (const StructureItem&)>& Format)
+	{
+		CString Result;
+
+		for (const StructureItem& Item : Items)
+		{
+			if (!Result.IsEmpty()) Result += _T("\r\n");
+			Result += Format(Item);
+		}
+
+		return Result;
+	}
 }
 
 struct FileTreeCtrl::Entry
@@ -277,9 +292,10 @@ int FileTreeCtrl::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	using namespace std;
 	using namespace placeholders;
 
-	MapKeyStateToFormat(0, FormatInput);
-	MapKeyStateToFormat(MK_CONTROL, FormatInclude);
-	MapKeyStateToFormat(MK_SHIFT, bind(ExtractFileTitle, bind(&StructureItem::GetTitle, _1)));
+	MapKeyStateToFormat(0, bind(FormatEachItem, _1, FormatInput));
+	MapKeyStateToFormat(MK_CONTROL, bind(FormatEachItem, _1, FormatInclude));
+	MapKeyStateToFormat(MK_SHIFT, bind(FormatEachItem, _1,
+		[](const StructureItem& Item) { return ExtractFileTitle(Item.GetTitle()); }));
 
 	const DWORD style = TVS_EX_AUTOHSCROLL;
 	SetExtendedStyle(style, style);

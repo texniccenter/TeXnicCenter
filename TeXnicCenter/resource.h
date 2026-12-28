@@ -387,6 +387,7 @@
 #define STE_PLACEHOLDERSETS_COF         1313
 #define STE_POPUP_EDITOR                1314
 #define STE_POPUP_ITEM                  1315
+#define STE_POPUP_BIBITEM               1345
 #define STE_POPUP_MAINWINDOWAREA        1316
 #define STE_PROFILE_ALREADYEXISTS       1317
 #define STE_PROFILE_FILE_FILTER         1318
@@ -1534,13 +1535,14 @@
 #define IDD_PROFILE_PREVIEW             57684
 #define IDR_PREVIEW                     57685
 #define IDR_PREVIEW_OPTIONSMENU         57686
+#define IDR_POPUP_BIBITEM               57687
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_3D_CONTROLS                     1
-#define _APS_NEXT_RESOURCE_VALUE        57687
+#define _APS_NEXT_RESOURCE_VALUE        57688
 #define _APS_NEXT_COMMAND_VALUE         40717
 #define _APS_NEXT_CONTROL_VALUE         8688
 #define _APS_NEXT_SYMED_VALUE           57773

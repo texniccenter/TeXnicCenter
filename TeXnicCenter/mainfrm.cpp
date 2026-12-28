@@ -659,6 +659,7 @@ void CMainFrame::OnExtrasCustomize()
 	pDlgCust->AddMenu(IDR_MAINFRAME);
 	pDlgCust->AddMenu(IDR_HIDDEN_CMDS);
 	pDlgCust->AddMenu(IDR_POPUP_ITEM);
+	pDlgCust->AddMenu(IDR_POPUP_BIBITEM);
 
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	// create combobox for output typess

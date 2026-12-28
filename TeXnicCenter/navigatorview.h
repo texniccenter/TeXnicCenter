@@ -148,10 +148,19 @@ protected:
 
 	virtual std::size_t GetItemIndex(HTREEITEM hItem) const;
 
+	/** Tells the project that the item commands shall work on the given item.
+
+		@param hItem The selected tree item. Folders do not represent a structure item,
+			hence the project gets an empty selection for them. Nothing happens for NULL.
+	*/
+	void UpdateProjectSelection(HTREEITEM hItem);
+
 // message handlers
 protected:
 	afx_msg void OnSysColorChange();
 	afx_msg void OnSelChanged(NMHDR* pNMHDR, LRESULT* pResult);
+	///Makes our selection the one that the item commands work on.
+	afx_msg void OnNMSetFocus(NMHDR* pNMHDR, LRESULT* pResult);
 	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
 
 	void SetImageLists();

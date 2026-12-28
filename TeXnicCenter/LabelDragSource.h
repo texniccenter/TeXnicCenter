@@ -2,17 +2,16 @@
 
 #include <map>
 #include <functional>
-#include <memory>
 
 #include "DragSourceBase.h"
-
-class StructureItem;
+#include "StructureItem.h"
 
 class LabelDragSource :
 	public DragSourceBase
 {
 public:
-	typedef std::function<const CString (const StructureItem&)> FormatFunctionType;
+	///Creates the text to be dropped from the dragged items.
+	typedef std::function<const CString (const StructureItemContainer&)> FormatFunctionType;
 
 private:
 	// Maps a key combination such as 0, MK_SHIFT, MK_SHIFT|MK_CONTROL
@@ -27,9 +26,11 @@ public:
 	LabelDragSource();
 	~LabelDragSource();
 
-	StructureItem* GetDraggedItem();
-	const StructureItem* GetDraggedItem() const;
-	void SetDraggedItem(StructureItem* item = 0);
+	/** Sets the items to be dragged. Call this before DoDragDrop().
+
+		@param Items The items in the order in which they shall appear in the text. Can be empty.
+	*/
+	void SetDraggedItems(const StructureItemContainer& Items);
 
 	void MapKeyStateToFormat(UINT key, const FormatFunctionType& func);
 	void RemoveKeyStateToFormat(UINT key);
@@ -40,14 +41,15 @@ public:
 	HRESULT DoDragDrop(DWORD effects, LPDWORD result);
 
 protected:
-	const CString GetRef( UINT keystate, const StructureItem &item ) const;
+	const CString GetRef( UINT keystate, const StructureItemContainer &items ) const;
 
 	void OnDragKeyStateChanged(UINT keystate);
 	void OnEndDragDrop();
 	void OnDragGetData(SimpleDataObject* o);
 
-	void UpdateMessageText( UINT keystate, CString& text, const StructureItem &item );
+	void UpdateMessageText( UINT keystate, CString& text, const StructureItemContainer &items );
 
 private:
-	std::auto_ptr<StructureItem> dragged_item_;
+	///Copies of the items that are being dragged.
+	StructureItemContainer DraggedItems;
 };

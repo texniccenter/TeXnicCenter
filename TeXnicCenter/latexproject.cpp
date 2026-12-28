@@ -68,7 +68,6 @@ CLaTeXProject::CLaTeXProject()
 		bReparseRequested(false),
 		m_bCanRunLatex(TRUE),
 		m_pStructureParser(NULL),
-		m_nCurrentStructureItem(-1),
 		m_bUseBibTex(FALSE),
 		m_bUseMakeIndex(FALSE),
 		m_nInitialNavigatorTab(0),
@@ -931,6 +930,9 @@ void CLaTeXProject::OnProjectParsed()
 	if (Result == ParseResult::Succeeded)
 	{
 		m_pStructureParser->GetStructureItems(&m_aStructureItems);
+
+		// the indices refer to the old items. The views set them again, if they can restore their selection.
+		SelectedStructureItems.clear();
 		UpdateAllViews(NULL,COutputDoc::hintParsingFinished,(CObject*) & m_aStructureItems);
 	}
 
@@ -940,76 +942,95 @@ void CLaTeXProject::OnProjectParsed()
 	if (bReparseRequested) OnProjectParse();
 }
 
-void CLaTeXProject::SetCurrentStructureItem(int nIndex)
+void CLaTeXProject::SetSelectedStructureItems(const std::vector<int>& ItemIndices)
 {
-	// TODO: The assert fails sometimes due to nIndex being set to -1
-	//ASSERT((nIndex == 0) || (nIndex < m_aStructureItems.size())); // invalid index
-	if (nIndex < 0 || nIndex >= static_cast<int>(m_aStructureItems.size()))
-		return;
+	SelectedStructureItems.clear();
 
-	m_nCurrentStructureItem = nIndex;
+	//The views may still show items from before the last parsing. We only keep what exists.
+	for (const int Index : ItemIndices)
+	{
+		if (Index >= 0 && Index < static_cast<int>(m_aStructureItems.size())) SelectedStructureItems.push_back(Index);
+	}
 }
+
+
+StructureItemContainer CLaTeXProject::GetSelectedStructureItems() const
+{
+	StructureItemContainer Items;
+
+	for (const int Index : SelectedStructureItems)
+	{
+		Items.push_back(m_aStructureItems[Index]);
+	}
+
+	return Items;
+}
+
 
 void CLaTeXProject::OnUpdateItemCmd(CCmdUI* pCmdUI)
 {
-	ASSERT(m_nCurrentStructureItem >= -1 && m_nCurrentStructureItem < static_cast<int>(m_aStructureItems.size()));
-
 	// disable command, if no valid item is selected
-	if (m_nCurrentStructureItem == -1)
+	if (SelectedStructureItems.empty())
 	{
 		pCmdUI->Enable(FALSE);
 		return;
 	}
 
+	// what do we have in the selection?
+	bool bHasLabels = false;
+	bool bHasBibItems = false;
+
+	for (const int Index : SelectedStructureItems)
+	{
+		if (m_aStructureItems[Index].HasLabels()) bHasLabels = true;
+		if (m_aStructureItems[Index].GetType() == StructureItem::bibItem) bHasBibItems = true;
+	}
+
 	// check commands
-	const StructureItem &si = m_aStructureItems[m_nCurrentStructureItem];
+	const bool bSingleItem = (SelectedStructureItems.size() == 1);
+	const StructureItem &si = m_aStructureItems[SelectedStructureItems.front()];
 
 	switch (pCmdUI->m_nID)
 	{
-		case ID_ITEM_GOTO:
+		case ID_ITEM_GOTO: // works on a single item only
 			switch (si.m_nType)
 			{
 				case StructureItem::texFile :
 				case StructureItem::bibFile :
-					pCmdUI->Enable(!si.GetPath().IsEmpty());
+					pCmdUI->Enable(bSingleItem && !si.GetPath().IsEmpty());
 					break;
 				default:
-					pCmdUI->Enable(si.GetLine() > 0 && !si.GetPath().IsEmpty());
+					pCmdUI->Enable(bSingleItem && si.GetLine() > 0 && !si.GetPath().IsEmpty());
 			}
 			break;
 
 		case ID_ITEM_INSERT_PAGEREF: // makes no sense for BibTeX entries
-			if (si.m_nType != StructureItem::bibItem)
-			{
-				pCmdUI->Enable(si.HasLabels() && theApp.GetActiveLaTeXView());
-			}
-			else
-			{
-				pCmdUI->Enable(FALSE);
-			}
+			pCmdUI->Enable(!bHasBibItems && bHasLabels && theApp.GetActiveLaTeXView());
 			break;
 		case ID_ITEM_INSERT_LABEL:
 		case ID_ITEM_INSERT_REF:
-			pCmdUI->Enable(si.HasLabels() && theApp.GetActiveLaTeXView());
+			pCmdUI->Enable(bHasLabels && theApp.GetActiveLaTeXView());
 			break;
-		default:
-			pCmdUI->Enable();
+		default: // works on a single item only
+			pCmdUI->Enable(bSingleItem);
 	}
 }
 
 void CLaTeXProject::OnItemProperties()
 {
-	ASSERT(m_nCurrentStructureItem >= 0 && m_nCurrentStructureItem < static_cast<int>(m_aStructureItems.size()));
-	CItemPropertyDialog dialog(m_aStructureItems[m_nCurrentStructureItem]);
+	if (SelectedStructureItems.size() != 1)
+		return;
+
+	CItemPropertyDialog dialog(m_aStructureItems[SelectedStructureItems.front()]);
 	dialog.DoModal();
 }
 
 void CLaTeXProject::OnItemGoto()
 {
-	if (!(m_nCurrentStructureItem >= 0 && m_nCurrentStructureItem < static_cast<int>(m_aStructureItems.size())))
+	if (SelectedStructureItems.size() != 1)
 		return;
 
-	const StructureItem &si = m_aStructureItems[m_nCurrentStructureItem];
+	const StructureItem &si = m_aStructureItems[SelectedStructureItems.front()];
 
 	switch (si.GetType())
 	{
@@ -1030,7 +1051,7 @@ void CLaTeXProject::OnItemGoto()
 
 void CLaTeXProject::OnItemInsertLabel()
 {
-	if (!(m_nCurrentStructureItem >= 0 && m_nCurrentStructureItem < static_cast<int>(m_aStructureItems.size())))
+	if (SelectedStructureItems.empty())
 		return;
 
 	LaTeXView *pView = theApp.GetActiveLaTeXView();
@@ -1038,26 +1059,26 @@ void CLaTeXProject::OnItemInsertLabel()
 	if (!pView)
 		return;
 
-	pView->InsertText(m_aStructureItems[m_nCurrentStructureItem].GetLabel());
+	pView->InsertText(FormatLabel(GetSelectedStructureItems()));
 	pView->SetFocus();
 }
 
 void CLaTeXProject::OnItemInsertPageref()
 {
-	if (!(m_nCurrentStructureItem >= 0 && m_nCurrentStructureItem < static_cast<int>(m_aStructureItems.size())))
+	if (SelectedStructureItems.empty())
 		return;
 
 	LaTeXView *pView = theApp.GetActiveLaTeXView();
 	if (!pView)
 		return;
 
-	pView->InsertText(FormatPageRef(m_aStructureItems[m_nCurrentStructureItem]));
+	pView->InsertText(FormatPageRef(GetSelectedStructureItems()));
 	pView->SetFocus();
 }
 
 void CLaTeXProject::OnItemInsertRef()
 {
-	if (!(m_nCurrentStructureItem >= 0 && m_nCurrentStructureItem < static_cast<int>(m_aStructureItems.size())))
+	if (SelectedStructureItems.empty())
 		return;
 
 	LaTeXView *pView = theApp.GetActiveLaTeXView();
@@ -1065,46 +1086,81 @@ void CLaTeXProject::OnItemInsertRef()
 	if (!pView)
 		return;
 
-	pView->InsertText(FormatRef(m_aStructureItems[m_nCurrentStructureItem]));
+	pView->InsertText(FormatRef(GetSelectedStructureItems()));
 	pView->SetFocus();
 }
 
-const CString CLaTeXProject::FormatPageRef(const StructureItem& item)
+const CString CLaTeXProject::FormatPageRef(const StructureItemContainer& Items)
 {
-	CString result;
+	CString Result;
 
-	if (item.HasLabels())
-		result = AfxFormatString1(STE_LATEX_PAGEREF,item.GetLabel());
-
-	return result;
-}
-
-const CString CLaTeXProject::FormatRef(const StructureItem& item)
-{
-	CString result;
-
-	if (item.HasLabels())
+	for (const StructureItem& Item : Items)
 	{
-		UINT strID = 0;
+		if (!Item.HasLabels()) continue;
 
-		switch (item.GetType())
-		{
-			case StructureItem::equation :
-				strID = STE_LATEX_EQREF;
-				break;
-			case StructureItem::bibItem :
-				strID = STE_LATEX_CITE;
-				break;
-			default:
-				strID = STE_LATEX_REF;
-				break;
-		}
-
-		result = AfxFormatString1(strID,item.GetLabel());
+		if (!Result.IsEmpty()) Result += _T(", ");
+		Result += AfxFormatString1(STE_LATEX_PAGEREF,Item.GetLabel());
 	}
 
-	return result;
+	return Result;
 }
+
+
+const CString CLaTeXProject::FormatRef(const StructureItemContainer& Items)
+{
+	CString Result;
+
+	for (StructureItemContainer::const_iterator it = Items.begin(); it != Items.end();)
+	{
+		CString Reference;
+
+		if (it->GetType() == StructureItem::bibItem)
+		{
+			//We collect all directly following bibliography items, since \cite takes several keys at once.
+			StructureItemContainer BibItems;
+			for (; it != Items.end() && it->GetType() == StructureItem::bibItem; ++it)
+			{
+				if (it->HasLabels()) BibItems.push_back(*it);
+			}
+
+			if (!BibItems.empty()) Reference = AfxFormatString1(STE_LATEX_CITE,FormatLabel(BibItems));
+		}
+		else
+		{
+			if (it->HasLabels())
+			{
+				const UINT FormatID = (it->GetType() == StructureItem::equation) ? STE_LATEX_EQREF : STE_LATEX_REF;
+				Reference = AfxFormatString1(FormatID,it->GetLabel());
+			}
+			++it;
+		}
+
+		if (!Result.IsEmpty() && !Reference.IsEmpty()) Result += _T(", ");
+		Result += Reference;
+	}
+
+	return Result;
+}
+
+
+const CString CLaTeXProject::FormatLabel(const StructureItemContainer& Items)
+{
+	CString Result;
+	bool bFirst = true;
+
+	for (const StructureItem& Item : Items)
+	{
+		if (!Item.HasLabels()) continue;
+
+		//We cannot test for an empty result here, because the first label might be empty.
+		if (!bFirst) Result += _T(", ");
+		Result += Item.GetLabel();
+		bFirst = false;
+	}
+
+	return Result;
+}
+
 
 void CLaTeXProject::OnSpellProject()
 {

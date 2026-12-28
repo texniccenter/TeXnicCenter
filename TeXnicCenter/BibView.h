@@ -49,6 +49,10 @@ protected:
 	afx_msg void OnDestroy();
 	void OnNMDblClk(NMHDR*, LRESULT*);
 	void OnLvnItemChanged(NMHDR*, LRESULT*);
+	///Makes our selection the one that the item commands work on.
+	void OnNMSetFocus(NMHDR*, LRESULT*);
+	///Processes all selection changes that came in since the last call at once.
+	afx_msg LRESULT OnSelectionChanged(WPARAM, LPARAM);
 	void OnEnter();
 
 private:
@@ -83,6 +87,16 @@ private:
 	/// Predicate function which examines the item for search_tokens 
 	/// using the current search options.
 	bool ItemContains(const BibItem& item, const std::vector<CString>& search_tokens);
+
+	/** Finds the structure items of all selected list entries.
+
+		@return Indices into the structure items of the project in the order of the rows.
+			With several bib-files, this can differ from the visible order, since the list is grouped by file.
+	*/
+	std::vector<int> GetSelectedItemIndices();
+
+	///Tells the project that the item commands shall work on the entries selected here.
+	void UpdateProjectSelection();
 
 	void Populate(const PredicateFunctionType& predicate);
 	void Populate();
@@ -137,6 +151,8 @@ private:
 	CString search_string_;
 	CString temp_;
 	int dragged_item_;
+	///True, if we have posted a message about a changed selection that has not been processed yet.
+	bool bSelectionChangePending;
 	// Used in ItemContains to reduce stack (re)allocations while 
 	// performing the search operation
 	std::vector<CString> token_buffer_;

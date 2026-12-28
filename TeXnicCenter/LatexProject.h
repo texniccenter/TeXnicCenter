@@ -142,14 +142,21 @@ public:
 	 */
 	const CString GetIgnoredWordsFileName() const;
 
-	/**
-	Sets the actual selected structure item.
+	/** Sets the structure items that the item commands work on, e.g., Go to or Insert Reference.
 
-	@param nIndex
-	        Index of the current selected structure item or -1 if
-	        no item is selected.
-	 */
-	void SetCurrentStructureItem(int nIndex);
+		This is the selection of the active view: every view showing structure items calls this
+		when its selection changes and when it receives the focus. The entire selection is replaced.
+
+		@param ItemIndices Indices into the structure items in the order in which they shall be inserted.
+			Can be empty. Invalid indices are ignored.
+	*/
+	void SetSelectedStructureItems(const std::vector<int>& ItemIndices);
+
+	/** Returns copies of the selected structure items.
+
+		@return The items in the order given to SetSelectedStructureItems(). Can be empty.
+	*/
+	StructureItemContainer GetSelectedStructureItems() const;
 
 	void DoProjectSave();
 
@@ -287,8 +294,8 @@ protected:
 	/** Pointer to the structure parser object that parses the project structure */
 	CStructureParser *m_pStructureParser;
 
-	/** Actual parsing item or -1 if no one is selected. */
-	int m_nCurrentStructureItem;
+	///Indices of the structure items selected in the active view. See SetSelectedStructureItems().
+	std::vector<int> SelectedStructureItems;
 
 private:
 	/** TRUE, if we are allowed to parse the project, FALSE otherwise. */
@@ -366,7 +373,31 @@ public:
 	int GetInitialNavigatorTabIndex() const;
 
 public:
-	static const CString FormatRef(const StructureItem& item);
-	static const CString FormatPageRef(const StructureItem& item);
+	/** Creates the LaTeX code for referencing the given items.
+
+		Successive bibliography items are combined to a single citation: \cite{a, b, c}.
+		All other items get their own command, since \ref and \eqref accept only one label.
+
+		@param Items The items to reference. Those without a label are left out.
+		@return The LaTeX code. Empty, if there is no label at all.
+	*/
+	static const CString FormatRef(const StructureItemContainer& Items);
+
+	/** Creates the LaTeX code for referencing the pages of the given items.
+
+		@param Items The items to reference. Those without a label are left out.
+		@return The LaTeX code. Empty, if there is no label at all.
+	*/
+	static const CString FormatPageRef(const StructureItemContainer& Items);
+
+	/** Lists the labels of the given items separated by commas.
+
+		Empty and duplicate BibTeX keys are part of the list. They indicate problems in the BibTeX file,
+		and the user shall see them. We only skip items that never got a label, e.g., a section without \label.
+
+		@param Items The items whose labels shall be listed.
+		@return The labels. Empty, if there is no label at all.
+	*/
+	static const CString FormatLabel(const StructureItemContainer& Items);
 	void SetFoldingPoints(const CString& filename, const FoldingPointContainerType& points);
 };

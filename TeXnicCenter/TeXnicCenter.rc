@@ -826,7 +826,7 @@ BEGIN
     LTEXT           "Datei:",IDC_STATIC,7,29,20,8
     LTEXT           "Zeile:",IDC_STATIC,7,39,18,8
     LTEXT           "Beschriftung:",IDC_STATIC,7,54,42,8
-    LTEXT           "Marke:",IDC_STATIC,7,64,23,8
+    LTEXT           "Label:",IDC_STATIC,7,64,23,8
     LTEXT           "Title",IDC_TITLE,53,7,150,8,0,0,HIDC_TITLE
     LTEXT           "File",IDC_FILE,53,29,150,8,0,0,HIDC_FILE
     LTEXT           "Line",IDC_LINE,53,39,150,8,0,0,HIDC_LINE
@@ -845,7 +845,7 @@ BEGIN
     COMBOBOX        IDC_DEPTH,35,7,120,113,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP,0,HIDC_DEPTH
     LTEXT           "&Titel",IDC_STATIC,5,28,14,8
     EDITTEXT        IDC_TITLE,35,25,120,13,ES_AUTOHSCROLL
-    LTEXT           "&Marke",IDC_STATIC,5,48,21,8
+    LTEXT           "&Label",IDC_STATIC,5,48,21,8
     EDITTEXT        IDC_LABEL,35,45,120,13,ES_AUTOHSCROLL
     DEFPUSHBUTTON   "OK",IDOK,165,7,50,14
     PUSHBUTTON      "Abbrechen",IDCANCEL,165,24,50,14
@@ -858,7 +858,7 @@ FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
     LTEXT           "&Beschriftung",IDC_LABELCAPTION,5,8,40,8
     EDITTEXT        IDC_FLOAT_CAPTION,50,7,130,13,ES_AUTOHSCROLL | WS_GROUP,0,HIDC_FLOAT_CAPTION
-    LTEXT           "&Marke",IDC_LABELLABEL,5,28,21,8
+    LTEXT           "&Label",IDC_LABELLABEL,5,28,21,8
     EDITTEXT        IDC_FLOAT_LABEL,50,25,130,13,ES_AUTOHSCROLL | WS_GROUP,0,HIDC_FLOAT_LABEL
     GROUPBOX        "&Position",IDC_GROUPPOS,5,45,175,55,WS_GROUP
     CONTROL         "Hier",IDC_FLOAT_POSHERE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,55,105,10,0,HIDC_FLOAT_POSHERE
@@ -889,7 +889,7 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,7,48,120,10,0,HIDC_GRAPHIC_FLOAT
     LTEXT           "&Beschriftung",IDC_LABELCAPTION,9,66,40,8
     EDITTEXT        IDC_FLOAT_CAPTION,53,64,160,13,ES_AUTOHSCROLL | WS_GROUP,0,HIDC_FLOAT_CAPTION
-    LTEXT           "&Marke",IDC_LABELLABEL,29,82,21,8
+    LTEXT           "&Label",IDC_LABELLABEL,29,82,21,8
     EDITTEXT        IDC_FLOAT_LABEL,53,81,160,13,ES_AUTOHSCROLL | WS_GROUP,0,HIDC_FLOAT_LABEL
     GROUPBOX        "&Position",IDC_GROUPPOS,7,95,99,57,WS_GROUP
     CONTROL         "Hier",IDC_FLOAT_POSHERE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,15,106,29,10,0,HIDC_FLOAT_POSHERE
@@ -921,7 +921,7 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,5,70,175,10,0,HIDC_TABULAR_FLOAT
     LTEXT           "&Beschriftung",IDC_LABELCAPTION,5,88,40,8
     EDITTEXT        IDC_FLOAT_CAPTION,50,85,130,13,ES_AUTOHSCROLL | WS_GROUP,0,HIDC_FLOAT_CAPTION
-    LTEXT           "&Marke",IDC_LABELLABEL,5,109,21,8
+    LTEXT           "&Label",IDC_LABELLABEL,5,109,21,8
     EDITTEXT        IDC_FLOAT_LABEL,50,106,130,13,ES_AUTOHSCROLL | WS_GROUP,0,HIDC_FLOAT_LABEL
     GROUPBOX        "&Position",IDC_GROUPPOS,5,125,175,55,WS_GROUP
     CONTROL         "Hier",IDC_FLOAT_POSHERE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,135,105,10,0,HIDC_FLOAT_POSHERE
@@ -2197,9 +2197,22 @@ BEGIN
     BEGIN
         MENUITEM "&Gehe zu",                    ID_ITEM_GOTO
         MENUITEM SEPARATOR
-        MENUITEM "Verweis&marke einfügen",      ID_ITEM_INSERT_LABEL
         MENUITEM "&Verweis einfügen",           ID_ITEM_INSERT_REF
         MENUITEM "&Seitenverweis einfügen",     ID_ITEM_INSERT_PAGEREF
+        MENUITEM "&Label einfügen",             ID_ITEM_INSERT_LABEL
+        MENUITEM SEPARATOR
+        MENUITEM "&Eigenschaften",              ID_ITEM_PROPERTIES
+    END
+END
+
+IDR_POPUP_BIBITEM MENU
+BEGIN
+    POPUP "Literatureinträge"
+    BEGIN
+        MENUITEM "&Gehe zu",                    ID_ITEM_GOTO
+        MENUITEM SEPARATOR
+        MENUITEM "&Literaturverweis einfügen",  ID_ITEM_INSERT_REF
+        MENUITEM "&BibTeX-Label einfügen",      ID_ITEM_INSERT_LABEL
         MENUITEM SEPARATOR
         MENUITEM "&Eigenschaften",              ID_ITEM_PROPERTIES
     END
@@ -4073,6 +4086,7 @@ BEGIN
     STE_PLACEHOLDERSETS_COF "Geöffnete Dateien"
     STE_POPUP_EDITOR        "Editor"
     STE_POPUP_ITEM          "Navigatoransicht"
+    STE_POPUP_BIBITEM       "Literaturansicht"
     STE_POPUP_MAINWINDOWAREA "Rahmenfensterhintergrund"
     STE_PROFILE_ALREADYEXISTS 
                             "Ein Ausgabeprofil mit dem angegebenen Namen ist bereits vorhanden.\n\nWählen Sie einen anderen Namen."
@@ -4703,7 +4717,7 @@ BEGIN
     ID_PROJECT_SAVE         "Speichert das aktive Projekt.\nProjekt speichern"
     ID_PROJECT_CLOSE        "Schließt das aktive Projekt.\nProjekt schließen"
     ID_ITEM_GOTO            "Springt zur Definition des Eintrags\nGehe zu Definition"
-    ID_ITEM_INSERT_LABEL    "Fügt die Verweismarke des Eintrags in der aktuellen Datei ein\nVerweismarke einfügen"
+    ID_ITEM_INSERT_LABEL    "Fügt das Label des Eintrags in der aktuellen Datei ein\nLabel einfügen"
     ID_ITEM_INSERT_PAGEREF  "Fügt einen Verweis auf die Seite ein, auf der der Eintrag erscheint\nSeitenverweis einfügen"
     ID_ITEM_INSERT_REF      "Fügt einen Verweis auf den Eintrag in der aktuellen Datei ein\nVerweis einfügen"
     ID_ITEM_PROPERTIES      "Zeigt die Eigenschaften des Eintrags an\nEigenschaften"
@@ -6603,9 +6617,22 @@ BEGIN
     BEGIN
         MENUITEM "&Go to",                      ID_ITEM_GOTO
         MENUITEM SEPARATOR
-        MENUITEM "Insert &Label",               ID_ITEM_INSERT_LABEL
         MENUITEM "Insert &Reference",           ID_ITEM_INSERT_REF
         MENUITEM "Insert Reference to Pa&ge",   ID_ITEM_INSERT_PAGEREF
+        MENUITEM "Insert &Label",               ID_ITEM_INSERT_LABEL
+        MENUITEM SEPARATOR
+        MENUITEM "&Properties",                 ID_ITEM_PROPERTIES
+    END
+END
+
+IDR_POPUP_BIBITEM MENU
+BEGIN
+    POPUP "Bibliography Items"
+    BEGIN
+        MENUITEM "&Go to",                      ID_ITEM_GOTO
+        MENUITEM SEPARATOR
+        MENUITEM "Insert &Citation",            ID_ITEM_INSERT_REF
+        MENUITEM "Insert BibTeX-&Key",          ID_ITEM_INSERT_LABEL
         MENUITEM SEPARATOR
         MENUITEM "&Properties",                 ID_ITEM_PROPERTIES
     END
@@ -8330,6 +8357,7 @@ BEGIN
     STE_PLACEHOLDERSETS_COF "Opened files"
     STE_POPUP_EDITOR        "Editor"
     STE_POPUP_ITEM          "Navigator View"
+    STE_POPUP_BIBITEM       "Bibliography View"
     STE_POPUP_MAINWINDOWAREA "Main Window Area"
     STE_PROFILE_ALREADYEXISTS 
                             "A profile with the specified name already exists.\n\nPlease choose another name."

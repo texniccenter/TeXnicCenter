@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include <algorithm>
 #include "resource.h"
 
 #include "OleDrop.h"
@@ -46,14 +47,14 @@ void LabelDragSource::ClearKeyStateToMessage()
 	key_to_message_.clear();
 }
 
-const CString LabelDragSource::GetRef( UINT keystate, const StructureItem &item ) const
+const CString LabelDragSource::GetRef( UINT keystate, const StructureItemContainer &items ) const
 {
 	CString text;
 
 	KeyStateFormatLabelContainerType::const_iterator it = key_to_format_.find(keystate);
 
 	if (it != key_to_format_.end())
-		text = it->second(item);
+		text = it->second(items);
 
 	return text;
 }
@@ -64,10 +65,10 @@ void LabelDragSource::OnEndDragDrop()
 	DragSourceBase::OnEndDragDrop();
 }
 
-void LabelDragSource::UpdateMessageText( UINT keystate, CString& text, const StructureItem &item )
+void LabelDragSource::UpdateMessageText( UINT keystate, CString& text, const StructureItemContainer &items )
 {
 	CString message;
-	text = GetRef(keystate,item);
+	text = GetRef(keystate,items);
 
 	KeyStateMessageContainerType::const_iterator it = key_to_message_.find(keystate);
 
@@ -120,20 +121,21 @@ void LabelDragSource::UpdateMessageText( UINT keystate, CString& text, const Str
 
 HRESULT LabelDragSource::DoDragDrop( DWORD effects, LPDWORD result )
 {
-	const StructureItem* item = GetDraggedItem();
 	CString text;
 
 	KeyStateFormatLabelContainerType::const_iterator it = key_to_format_.find(GetControlAsyncState());
 	// There should be a label or the format function shouldn't return an empty string
-	bool update = item && (item->HasLabels() || 
-		(it != key_to_format_.end()) && !it->second(*item).IsEmpty());
+	bool has_labels = std::any_of(DraggedItems.begin(),DraggedItems.end(),
+		[](const StructureItem& item) { return item.HasLabels(); });
+	bool update = !DraggedItems.empty() && (has_labels || 
+		(it != key_to_format_.end()) && !it->second(DraggedItems).IsEmpty());
 
 	if (!update) {
 		effects = 0;
 		static_cast<CFrameWnd*>(AfxGetMainWnd())->SetMessageText(IDS_NO_LABEL_AVAILABLE);
 	}
 	else
-		UpdateMessageText(GetControlAsyncState(),text,*item);
+		UpdateMessageText(GetControlAsyncState(),text,DraggedItems);
 
 	return DragSourceBase::DoDragDrop(text,effects,result);
 }
@@ -142,9 +144,9 @@ void LabelDragSource::OnDragKeyStateChanged( UINT keystate )
 {
 	bool clear = true;
 
-	if (dragged_item_.get()) {
+	if (!DraggedItems.empty()) {
 		CString text;
-		UpdateMessageText(keystate,text,*dragged_item_);
+		UpdateMessageText(keystate,text,DraggedItems);
 
 		clear = text.IsEmpty();
 	}
@@ -157,8 +159,8 @@ void LabelDragSource::OnDragGetData(SimpleDataObject* o)
 {
 	bool clear = true;
 
-	if (dragged_item_.get()) {	
-		const CString text = GetRef(GetControlAsyncState(),*dragged_item_);
+	if (!DraggedItems.empty()) {	
+		const CString text = GetRef(GetControlAsyncState(),DraggedItems);
 
 		if (!text.IsEmpty()) {
 			clear = false;
@@ -172,17 +174,7 @@ void LabelDragSource::OnDragGetData(SimpleDataObject* o)
 	DragSourceBase::OnDragGetData(o);
 }
 
-StructureItem* LabelDragSource::GetDraggedItem()
+void LabelDragSource::SetDraggedItems(const StructureItemContainer& Items)
 {
-	return dragged_item_.get();
-}
-
-const StructureItem* LabelDragSource::GetDraggedItem() const
-{
-	return dragged_item_.get();
-}
-
-void LabelDragSource::SetDraggedItem(StructureItem* item /*= 0*/)
-{
-	dragged_item_.reset(item);
+	DraggedItems = Items;
 }

@@ -44,6 +44,7 @@ IMPLEMENT_DYNAMIC(NavigatorTreeCtrl, CTreeCtrl)
 
 BEGIN_MESSAGE_MAP(NavigatorTreeCtrl,CTreeCtrl)
 	ON_NOTIFY_REFLECT(TVN_SELCHANGED,&NavigatorTreeCtrl::OnSelChanged)
+	ON_NOTIFY_REFLECT(NM_SETFOCUS,&NavigatorTreeCtrl::OnNMSetFocus)
 	ON_WM_CREATE()
 	ON_WM_SYSCOLORCHANGE()
 	ON_WM_LBUTTONDBLCLK()
@@ -300,12 +301,9 @@ int NavigatorTreeCtrl::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 	m_bFirstTime = FALSE;
 
-	using namespace std;
-	using namespace placeholders;
-
 	MapKeyStateToFormat(0,CLaTeXProject::FormatRef);
 	MapKeyStateToFormat(MK_CONTROL,CLaTeXProject::FormatPageRef);
-	MapKeyStateToFormat(MK_SHIFT,bind(&StructureItem::GetLabel,_1));
+	MapKeyStateToFormat(MK_SHIFT,CLaTeXProject::FormatLabel);
 
 	MapKeyStateToMessage(0,ID_ITEM_INSERT_REF);
 	MapKeyStateToMessage(MK_CONTROL,ID_ITEM_INSERT_PAGEREF);
@@ -318,16 +316,32 @@ int NavigatorTreeCtrl::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 void NavigatorTreeCtrl::OnSelChanged(NMHDR* pNMHDR,LRESULT* pResult)
 {
-	if (CLaTeXProject* p = GetProject())
-	{
-		HTREEITEM hItem = reinterpret_cast<NM_TREEVIEW*>(pNMHDR)->itemNew.hItem;
-
-		if (!IsFolder(hItem))
-			p->SetCurrentStructureItem((int)GetItemIndex(hItem));
-	}
+	UpdateProjectSelection(reinterpret_cast<NM_TREEVIEW*>(pNMHDR)->itemNew.hItem);
 
 	*pResult = 0;
 }
+
+
+void NavigatorTreeCtrl::OnNMSetFocus(NMHDR* /*pNMHDR*/, LRESULT* pResult)
+{
+	//Another view might have been active before. From now on, the commands shall work on our selection.
+	UpdateProjectSelection(GetSelectedItem());
+
+	*pResult = 0;
+}
+
+
+void NavigatorTreeCtrl::UpdateProjectSelection(HTREEITEM hItem)
+{
+	CLaTeXProject* pProject = GetProject();
+	if (!pProject || !hItem) return;
+
+	std::vector<int> ItemIndices;
+	if (!IsFolder(hItem)) ItemIndices.push_back(static_cast<int>(GetItemIndex(hItem)));
+
+	pProject->SetSelectedStructureItems(ItemIndices);
+}
+
 
 void NavigatorTreeCtrl::UpdateFont()
 {
@@ -410,6 +424,7 @@ void NavigatorTreeCtrl::ShowContextMenu(CPoint &point)
 		if (hItem && GetItemRect(hItem,rect,TRUE))
 		{
 			ClientToScreen(rect);
+			UpdateProjectSelection(hItem);
 			theApp.GetContextMenuManager()->ShowPopupMenu(IDR_POPUP_ITEM,rect.right,rect.bottom,this);
 		}
 	}
@@ -421,6 +436,7 @@ void NavigatorTreeCtrl::ShowContextMenu(CPoint &point)
 		if (hItem)
 		{
 			SelectItem(hItem);
+			UpdateProjectSelection(hItem);
 			theApp.GetContextMenuManager()->ShowPopupMenu(IDR_POPUP_ITEM,point.x,point.y,this);
 		}
 		else
@@ -502,13 +518,12 @@ void NavigatorTreeCtrl::OnTvnBeginDrag(NMHDR *pNMHDR, LRESULT *pResult)
 		StructureItemContainer::size_type pos = GetItemIndex(item);
 
 		if (pos < GetProject()->GetStructureItems().size())
-			SetDraggedItem(new StructureItem
-				(GetProject()->GetStructureItems()[pos]));
+			SetDraggedItems(StructureItemContainer(1, GetProject()->GetStructureItems()[pos]));
 	}
 	else
 	{
 		flags = DROPEFFECT_NONE;
-		SetDraggedItem();
+		SetDraggedItems(StructureItemContainer());
 	}
 
 	DWORD result;

@@ -105,4 +105,7 @@ enum AfxUserMessages
     ,PreviewImageViewStartProgressAnimation
     /** Stops the animation of the progress bar for the preview creation. */
     ,PreviewImageViewStopProgressAnimation
+
+	/** Tells the bibliography view that its selection has changed and that the project needs to know. */
+	,BibViewSelectionChanged
 };
