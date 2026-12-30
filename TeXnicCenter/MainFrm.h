@@ -45,6 +45,7 @@ class CodeView;
 class CEnvironmentView;
 class FileViewPane;
 class CGrepView;
+class CPreviewOutputView;
 class COutputDoc;
 class CParseOutputView;
 class CProjectView;
@@ -362,7 +363,7 @@ private:
 	///Pane showing the results of the preview process.
 	std::unique_ptr<WorkspacePane> preview_output_view_pane_;
 	/** View containing the results of the preview process. */
-	std::unique_ptr<CBuildView> preview_output_view_;
+	std::unique_ptr<CPreviewOutputView> preview_output_view_;
 
 	///Pane for the preview image view.
 	std::unique_ptr<PreviewImagePane> preview_image_pane_;

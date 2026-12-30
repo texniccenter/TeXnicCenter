@@ -506,6 +506,9 @@
     <ClCompile Include="PreviewImagePane.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="PreviewOutputView.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="aboutbox.h">
@@ -1028,6 +1031,9 @@
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="PreviewImagePane.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="PreviewOutputView.h">
       <Filter>Source Files</Filter>
     </ClInclude>
   </ItemGroup>

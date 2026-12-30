@@ -56,6 +56,7 @@
 #include "global.h"
 #include "BuildView.h"
 #include "GrepView.h"
+#include "PreviewOutputView.h"
 #include "Configuration.h"
 #include "Splash.h"
 #include "ToolBarsCustomizeDialog.h"
@@ -311,7 +312,7 @@ CMainFrame::CMainFrame()
 	, build_view_pane_(new WorkspacePane)
 	, build_view_(new CBuildView)
 	, preview_output_view_pane_(new WorkspacePane)
-	, preview_output_view_(new CBuildView)
+	, preview_output_view_(new CPreviewOutputView)
 	, preview_image_pane_(std::make_unique<PreviewImagePane>())//(new PreviewImagePane)
 	, error_list_view_(new ErrorListPane)
 	, grep_view_1_pane_(new WorkspacePane)

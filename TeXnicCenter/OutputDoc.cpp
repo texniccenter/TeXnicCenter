@@ -705,6 +705,11 @@ public:
 		doc_->ActivateGrepMessageByOutputLine(line_);
 	}
 
+	void Accept(CPreviewOutputView* /*p*/)
+	{
+		//doc_->ActivateGrepMessageByOutputLine(line_);
+	}
+
 	void Accept(CParseOutputView* /*p*/)
 	{
 		doc_->ActivateParseMessageByOutputLine(line_);

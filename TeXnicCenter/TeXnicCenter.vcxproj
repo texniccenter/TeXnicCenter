@@ -401,6 +401,7 @@
     <ClCompile Include="PlaceholderSingleOptDlg.cpp" />
     <ClCompile Include="PreviewImagePane.cpp" />
     <ClCompile Include="PreviewImageView.cpp" />
+    <ClCompile Include="PreviewOutputView.cpp" />
     <ClCompile Include="process.cpp" />
     <ClCompile Include="ProcessCommand.cpp" />
     <ClCompile Include="PProcessor.cpp" />
@@ -575,6 +576,7 @@
     <ClInclude Include="PlaceholderSingleOptDlg.h" />
     <ClInclude Include="PreviewImagePane.h" />
     <ClInclude Include="PreviewImageView.h" />
+    <ClInclude Include="PreviewOutputView.h" />
     <ClInclude Include="PrivateToolBar.h" />
     <ClInclude Include="process.h" />
     <ClInclude Include="ProcessCommand.h" />
