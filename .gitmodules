@@ -1,3 +1,6 @@
 [submodule "3rdParty/libiconv"]
 	path = 3rdParty/libiconv
-	url = https://github.com/weinkauf/libiconv.git
+	url = https://github.com/texniccenter/libiconv.git
+[submodule "3rdParty/hunspell"]
+	path = 3rdParty/hunspell
+	url = https://github.com/texniccenter/hunspell.git

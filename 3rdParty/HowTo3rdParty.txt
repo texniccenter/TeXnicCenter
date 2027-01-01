@@ -3,9 +3,10 @@ How to include 3rd Party code
 
 We fork/mirror the repository to one of our own sites. This is to avoid missing repos in the far future. It happens that other repos move. By keeping a mirror ourselves, we avoid these issues.
 
-We use git submodules.
+We work with the mirror in <TeXnicCenter>\_OtherRepos
+See the SyncLibIconv.cmd and similar there.
 
-
+We use git submodules here in the main TXC git.
 
 
 
@@ -13,7 +14,7 @@ How libiconv is mirrored
 ===================
 
 We use the following mirror:
-git@github.com:weinkauf/libiconv.git
+git@github.com:texniccenter/libiconv.git
 
 cd libiconv.git
 git fetch -p origin
@@ -39,3 +40,24 @@ To update your mirror, fetch updates and push.
 
 $ git fetch -p origin
 $ git push --mirror
+
+
+
+How hunspell is mirrored
+===================
+
+We use the following mirror:
+git@github.com:texniccenter/hunspell.git
+
+We used a different method here, since the other one gave errors wrt. pull requests:
+https://stackoverflow.com/questions/34265266/remote-rejected-errors-after-mirroring-a-git-repository
+
+git clone --bare https://github.com/hunspell/hunspell.git
+cd hunspell.git
+git push --mirror https://github.com/texniccenter/hunspell.git
+
+Same update procedure as before:
+
+$ git fetch -p origin
+$ git push --mirror
+
