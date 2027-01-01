@@ -252,6 +252,16 @@ protected:
 	 */
 	BOOL RegDeleteSection(LPCTSTR lpszSection, BOOL bAdmin = FALSE);
 
+	/** Chooses the default spelling language from the installed dictionaries.
+		This is used on the first start of TeXnicCenter, when the user has not chosen a spelling language yet.
+		We take the dictionary matching the user's regional format, then the user's Windows display language,
+		then US English. If none of them is installed, we take the first installed dictionary.
+		If no dictionary is installed at all, m_strLanguageDefault and m_strLanguageDialectDefault remain unchanged.
+
+		Requires m_strSpellDictionaryPath to be set.
+	*/
+	void ChooseDefaultSpellingLanguage();
+
 	/* Attributes */
 public:
 	/** TRUE, if document-windows should be opened maximized */

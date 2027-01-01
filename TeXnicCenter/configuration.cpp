@@ -42,6 +42,9 @@
 #include "LaTeXView.h"
 #include "TeXnicCenter.h"
 
+#include <algorithm>
+#include <vector>
+
 std::auto_ptr<CConfiguration> CConfiguration::impl_;
 
 CConfiguration::CConfiguration()
@@ -74,6 +77,24 @@ void CConfiguration::Serialize(SERDIRECTION direction)
 	SerializeProfileStringArray(strSection,_T("ProjectTemplatePaths"),&m_astrProjectTemplatePaths,direction);
 	SerializeProfileStringArray(strSection,_T("DocumentTemplatePaths"),&m_astrDocumentTemplatePaths,direction);
 	SerializeProfileStringArray(strSection,_T("PreviewTemplatePaths"),&m_astrPreviewTemplatePaths,direction);
+
+	// If the template paths have never been configured (no entry in the registry at all),
+	// use the template folders next to the executable. The setup does not write them anymore.
+	// A list that the user explicitly emptied (Size == 0) is respected.
+	if (direction == Load)
+	{
+		const CString strTemplateRoot = CPathTool::Cat(CPathTool::GetDirectory(theApp.GetModuleFileName()), _T("Templates"));
+
+		if ((int)AfxGetApp()->GetProfileInt(strSection + _T("\\ProjectTemplatePaths"), _T("Size"), -1) == -1)
+			m_astrProjectTemplatePaths.Add(CPathTool::Cat(strTemplateRoot, _T("Projects")));
+
+		if ((int)AfxGetApp()->GetProfileInt(strSection + _T("\\DocumentTemplatePaths"), _T("Size"), -1) == -1)
+			m_astrDocumentTemplatePaths.Add(CPathTool::Cat(strTemplateRoot, _T("Documents")));
+
+		if ((int)AfxGetApp()->GetProfileInt(strSection + _T("\\PreviewTemplatePaths"), _T("Size"), -1) == -1)
+			m_astrPreviewTemplatePaths.Add(CPathTool::Cat(strTemplateRoot, _T("Preview")));
+	}
+
 	SerializeProfileBool(strSection,_T("SaveBeforeCompilation"),m_bSaveBeforeCompilation,direction,true);
 	SerializeProfileBool(strSection,_T("SaveNewDocuments"),m_bSaveNewDocuments,direction,false);
 
@@ -261,6 +282,11 @@ void CConfiguration::Serialize(SERDIRECTION direction)
 	                       &m_strLanguageDefault,direction,AfxLoadString(IDS_LANGUAGE));
 	SerializeProfileString(strSection,_T("Dialect"),
 	                       &m_strLanguageDialectDefault,direction,AfxLoadString(IDS_DIALECT));
+
+	// On the first start, choose the spelling language from the installed dictionaries and the user's language.
+	if (direction == Load && AfxGetApp()->GetProfileString(strSection,_T("Language")).IsEmpty())
+		ChooseDefaultSpellingLanguage();
+
 	SerializeProfileBool(strSection,_T("SkipComments"),m_bSpellSkipComments,direction,true);
 	SerializeProfileBool(strSection,_T("SkipNumbers"),m_bSpellSkipNumbers,direction,true);
 	SerializeProfileBool(strSection,_T("SkipTags"),m_bSpellSkipTags,direction,true);
@@ -502,6 +528,82 @@ BOOL CConfiguration::RegDeleteSection(LPCTSTR lpszSection,BOOL bAdmin /*= false*
 		return true;
 
 	return false;
+}
+
+
+void CConfiguration::ChooseDefaultSpellingLanguage()
+{
+	//Collect the installed dictionaries, e.g., "de_DE" or "fr_moderne".
+	// A dictionary consists of an .aff and a .dic file, and its name has the form language_dialect.
+	std::vector<CString> Dictionaries;
+	CFileFind Finder;
+	BOOL bFound = Finder.FindFile(CPathTool::Cat(m_strSpellDictionaryPath, _T("*.aff")));
+	while (bFound)
+	{
+		bFound = Finder.FindNextFile();
+		const CString Name = Finder.GetFileTitle();
+		if (Name.Find(_T('_')) > 0 && ::PathFileExists(CPathTool::Cat(m_strSpellDictionaryPath, Name + _T(".dic"))))
+		{
+			Dictionaries.push_back(Name);
+		}
+	}
+	Finder.Close();
+
+	//Without any dictionary, we keep the defaults from the resources.
+	if (Dictionaries.empty()) return;
+
+	//Sorted, such that we choose reproducibly among several dialects of the same language.
+	std::sort(Dictionaries.begin(), Dictionaries.end(), [](const CString& A, const CString& B) { return A.CompareNoCase(B) < 0; });
+
+	//The languages of the user in order of preference, as locale names like "de-DE".
+	// The regional format comes first, since people often write in their own language
+	// even if Windows is displayed in English.
+	std::vector<CString> Locales;
+	WCHAR LocaleName[LOCALE_NAME_MAX_LENGTH];
+	if (::GetUserDefaultLocaleName(LocaleName, LOCALE_NAME_MAX_LENGTH) > 0) Locales.push_back(LocaleName);
+	if (::LCIDToLocaleName(MAKELCID(::GetUserDefaultUILanguage(), SORT_DEFAULT), LocaleName, LOCALE_NAME_MAX_LENGTH, 0) > 0) Locales.push_back(LocaleName);
+	Locales.push_back(_T("en-US"));
+
+	//For each locale, we look for the exact dictionary ("de-DE" -> "de_DE") first,
+	// and then for any dictionary of the same language ("fr-FR" -> "fr_classique").
+	CString Chosen;
+	for (const CString& Locale : Locales)
+	{
+		CString ExactName(Locale);
+		ExactName.Replace(_T('-'), _T('_'));
+		const CString LanguagePrefix = Locale.SpanExcluding(_T("-")) + _T("_");
+
+		for (const CString& Dictionary : Dictionaries)
+		{
+			if (Dictionary.CompareNoCase(ExactName) == 0)
+			{
+				Chosen = Dictionary;
+				break;
+			}
+		}
+
+		if (Chosen.IsEmpty())
+		{
+			for (const CString& Dictionary : Dictionaries)
+			{
+				if (Dictionary.Left(LanguagePrefix.GetLength()).CompareNoCase(LanguagePrefix) == 0)
+				{
+					Chosen = Dictionary;
+					break;
+				}
+			}
+		}
+
+		if (!Chosen.IsEmpty()) break;
+	}
+
+	//None of the user's languages is installed. Take the first dictionary we have.
+	if (Chosen.IsEmpty()) Chosen = Dictionaries.front();
+
+	//Split "language_dialect"
+	const int Separator = Chosen.Find(_T('_'));
+	m_strLanguageDefault = Chosen.Left(Separator);
+	m_strLanguageDialectDefault = Chosen.Mid(Separator + 1);
 }
 
 void CConfiguration::SerializeProfileBool( LPCTSTR szSection, LPCTSTR szEntry, bool& value,

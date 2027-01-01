@@ -4196,7 +4196,7 @@ END
 
 STRINGTABLE
 BEGIN
-    AFX_IDS_APP_TITLE       "TeXnicCenterNT"
+    AFX_IDS_APP_TITLE       "TeXnicCenter"
     AFX_IDS_IDLEMESSAGE     "Drücken Sie F1, um Hilfe zu erhalten."
     AFX_IDS_HELPMODEMESSAGE "Wählen Sie das Objekt, zu dem Sie Hilfe wünschen."
 END
@@ -8501,7 +8501,7 @@ END
 
 STRINGTABLE
 BEGIN
-    AFX_IDS_APP_TITLE       "TeXnicCenterNT"
+    AFX_IDS_APP_TITLE       "TeXnicCenter"
     AFX_IDS_IDLEMESSAGE     "Press F1 to get help"
     AFX_IDS_HELPMODEMESSAGE "Choose the object you would like to get help on"
 END

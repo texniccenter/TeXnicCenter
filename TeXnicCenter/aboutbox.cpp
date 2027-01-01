@@ -88,7 +88,7 @@ const TCHAR DISPLAY_BITMAP      = _T('\b');
 // (see #defines above)
 LPCTSTR const pArrCredit[] =
 {
-	_T("Copyright © 1999-2026 The TeXnicCenter Team\t"),
+	_T("Copyright © 1999-2027 The TeXnicCenter Team\t"),
 	_T("www.TeXnicCenter.org\t"),
 	_T(""),
 	_T(""),
@@ -213,7 +213,7 @@ CAboutDlg::CAboutDlg()
 	else
 	{
 		m_strVersion = _T("Unknown");
-		CopyrightText = _T("(c) 1999-2026 The TeXnicCenter Team");
+		CopyrightText = _T("(c) 1999-2027 The TeXnicCenter Team");
 	}
 
 	//Add 32-bit or 64-bit to the version info. That is good for error reports.

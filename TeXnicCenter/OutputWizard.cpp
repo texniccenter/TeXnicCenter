@@ -589,7 +589,9 @@ void COutputWizard::LookForPdf()
 	// Detect SumatraPDF
 	ATL::CRegKey reg;
 
-	if (reg.Open(HKEY_LOCAL_MACHINE,_T("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SumatraPDF"), KEY_READ) == ERROR_SUCCESS
+	// A per-user installation of SumatraPDF (its default) registers under HKCU
+	if (reg.Open(HKEY_CURRENT_USER,_T("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SumatraPDF"), KEY_READ) == ERROR_SUCCESS
+		|| reg.Open(HKEY_LOCAL_MACHINE,_T("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SumatraPDF"), KEY_READ) == ERROR_SUCCESS
 		|| reg.Open(HKEY_LOCAL_MACHINE,_T("SOFTWARE\\Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SumatraPDF"), KEY_READ) == ERROR_SUCCESS)
 	{
 		ULONG length = MAX_PATH;		
@@ -1243,7 +1245,9 @@ const CString COutputWizard::FindTeXLiveInstallLocation()
 			//HKEY_CURRENT_USER\Software\Classes\TL.DVIOUT.view.2026\shell\open\command
 			const CString key = CString(_T("Software\\Classes\\")) + Prog + Year + CString(_T("\\shell\\open\\command"));
 
-			if (reg.Open(HKEY_CURRENT_USER, key, KEY_READ) == ERROR_SUCCESS)
+			//A per-user installation registers under HKCU, an installation for all users under HKLM.
+			if (reg.Open(HKEY_CURRENT_USER, key, KEY_READ) == ERROR_SUCCESS
+				|| reg.Open(HKEY_LOCAL_MACHINE, key, KEY_READ) == ERROR_SUCCESS)
 			{
 				CString strPath;
 				ULONG length = MAX_PATH;

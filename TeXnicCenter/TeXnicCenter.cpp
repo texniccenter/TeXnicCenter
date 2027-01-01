@@ -284,6 +284,43 @@ const CString CTeXnicCenterApp::GetDDEServerName() const
 	return CPathTool::GetFileTitle(strShortName);
 }
 
+
+void CTeXnicCenterApp::CopySettingsFromOldRegistryKey()
+{
+	//We have settings under the new name already, if the key "Settings" exists.
+	// Note that the key itself may exist without settings: a setup for the current user writes AppPath there.
+	HKEY hKey = NULL;
+	if (::RegOpenKeyEx(HKEY_CURRENT_USER, m_strRegistryRoot + _T("\\Settings"), 0, KEY_READ, &hKey) == ERROR_SUCCESS)
+	{
+		::RegCloseKey(hKey);
+		return;
+	}
+
+	//Open the old key. Nothing to do, if it does not exist.
+	const CString OldRegistryRoot = CString(_T("Software\\")) + m_pszRegistryKey + _T("\\TeXnicCenterNT");
+	HKEY hOldKey = NULL;
+	if (::RegOpenKeyEx(HKEY_CURRENT_USER, OldRegistryRoot, 0, KEY_READ, &hOldKey) != ERROR_SUCCESS) return;
+
+	//Copy everything into the new key. Values that are already there (AppPath) are overwritten by the old ones,
+	// but the old key does not have them, since they were written to HKLM by the old setup.
+	HKEY hNewKey = NULL;
+	if (::RegCreateKeyEx(HKEY_CURRENT_USER, m_strRegistryRoot, 0, NULL, 0, KEY_ALL_ACCESS, NULL, &hNewKey, NULL) == ERROR_SUCCESS)
+	{
+		const LONG Result = ::RegCopyTree(hOldKey, NULL, hNewKey);
+		::RegCloseKey(hNewKey);
+
+		//If copying failed halfway, we remove the incomplete copy of the settings, since a mix of old and default
+		// settings could be inconsistent. TeXnicCenter then starts with the default settings and saves them on exit,
+		// so we do not copy again. The old settings stay under the old name.
+		if (Result != ERROR_SUCCESS)
+		{
+			::RegDeleteTree(HKEY_CURRENT_USER, m_strRegistryRoot + _T("\\Settings"));
+		}
+	}
+
+	::RegCloseKey(hOldKey);
+}
+
 BOOL CTeXnicCenterApp::InitInstance()
 {
 	if (!Scintilla_RegisterClasses(AfxGetInstanceHandle()))
@@ -323,6 +360,9 @@ BOOL CTeXnicCenterApp::InitInstance()
 	m_strRegistryRoot = CString("Software\\") + m_pszRegistryKey;
 	m_strRegistryRoot += _T("\\");
 	m_strRegistryRoot += m_pszAppName;
+
+	// take over the settings stored under the old name of TeXnicCenter
+	CopySettingsFromOldRegistryKey();
 
 	LoadStdProfileSettings(MaxRecentProjects);
 	
@@ -408,10 +448,6 @@ BOOL CTeXnicCenterApp::InitInstance()
 		);
 
 	AddProjectTemplate(m_pProjectDocTemplate);
-
-	//Register the above file types with TXC
-	RegisterShellFileTypes(TRUE);
-	//The file types below will not be registered with us
 
 	// BibTeX-Document
 	CMultiDocTemplate* bibtempl = new MultiExtensionDocTemplate(

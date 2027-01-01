@@ -409,6 +409,16 @@ protected:
 	void FindPackageFiles();
 	void FindPackageFilesRecursive(CString dir);
 	const CString GetDDEServerName() const;
+
+	/** Copies the settings of the user from the old registry key "TeXnicCenterNT" to the current one.
+		Until 2026, TeXnicCenter stored its settings under "HKCU\Software\ToolsCenter\TeXnicCenterNT".
+		Now it uses "HKCU\Software\ToolsCenter\TeXnicCenter". We copy the old settings once,
+		if there are no settings under the new name yet. The old key is kept,
+		since an older version of TeXnicCenter may still be installed and use it.
+
+		Requires m_strRegistryRoot to be set.
+	*/
+	void CopySettingsFromOldRegistryKey();
 	/** Document template for normal latex-documents */
 	CMultiDocTemplate *m_pLatexDocTemplate;
 

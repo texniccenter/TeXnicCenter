@@ -85,6 +85,12 @@
     <CustomBuild Include="ru_RU.aff">
       <Filter>Dictionaries</Filter>
     </CustomBuild>
+    <CustomBuild Include="uk_UA.dic">
+      <Filter>Dictionaries</Filter>
+    </CustomBuild>
+    <CustomBuild Include="uk_UA.aff">
+      <Filter>Dictionaries</Filter>
+    </CustomBuild>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Dictionaries">
