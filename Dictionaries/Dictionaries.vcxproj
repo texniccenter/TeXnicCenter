@@ -120,6 +120,18 @@
       <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
       <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
     </CustomBuild>
+    <CustomBuild Include="es_ANY.aff">
+      <FileType>Document</FileType>
+      <Message>Copying File...</Message>
+      <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
+      <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="es_ANY.dic">
+      <FileType>Document</FileType>
+      <Message>Copying File...</Message>
+      <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
+      <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
+    </CustomBuild>
     <CustomBuild Include="fr_classique.aff">
       <FileType>Document</FileType>
       <Message>Copying File...</Message>
@@ -168,30 +180,6 @@
       <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
       <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
     </CustomBuild>
-    <CustomBuild Include="pt_PT.aff">
-      <FileType>Document</FileType>
-      <Message>Copying File...</Message>
-      <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
-      <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
-    </CustomBuild>
-    <CustomBuild Include="pt_PT.dic">
-      <FileType>Document</FileType>
-      <Message>Copying File...</Message>
-      <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
-      <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
-    </CustomBuild>
-    <CustomBuild Include="pt_BR.aff">
-      <FileType>Document</FileType>
-      <Message>Copying File...</Message>
-      <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
-      <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
-    </CustomBuild>
-    <CustomBuild Include="pt_BR.dic">
-      <FileType>Document</FileType>
-      <Message>Copying File...</Message>
-      <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
-      <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
-    </CustomBuild>
     <CustomBuild Include="it_IT.aff">
       <FileType>Document</FileType>
       <Message>Copying File...</Message>
@@ -199,18 +187,6 @@
       <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
     </CustomBuild>
     <CustomBuild Include="it_IT.dic">
-      <FileType>Document</FileType>
-      <Message>Copying File...</Message>
-      <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
-      <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
-    </CustomBuild>
-    <CustomBuild Include="es_ANY.aff">
-      <FileType>Document</FileType>
-      <Message>Copying File...</Message>
-      <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
-      <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
-    </CustomBuild>
-    <CustomBuild Include="es_ANY.dic">
       <FileType>Document</FileType>
       <Message>Copying File...</Message>
       <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
@@ -240,6 +216,30 @@
       <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
       <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
     </CustomBuild>
+    <CustomBuild Include="pt_BR.aff">
+      <FileType>Document</FileType>
+      <Message>Copying File...</Message>
+      <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
+      <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="pt_BR.dic">
+      <FileType>Document</FileType>
+      <Message>Copying File...</Message>
+      <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
+      <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="pt_PT.aff">
+      <FileType>Document</FileType>
+      <Message>Copying File...</Message>
+      <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
+      <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="pt_PT.dic">
+      <FileType>Document</FileType>
+      <Message>Copying File...</Message>
+      <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
+      <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
+    </CustomBuild>
     <CustomBuild Include="ru_RU.aff">
       <FileType>Document</FileType>
       <Message>Copying File...</Message>
@@ -252,37 +252,41 @@
       <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
       <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
     </CustomBuild>
-  </ItemGroup>
-  <ItemGroup>
+    <CustomBuild Include="sv_FI.aff">
+      <FileType>Document</FileType>
+      <Message>Copying File...</Message>
+      <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
+      <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="sv_FI.dic">
+      <FileType>Document</FileType>
+      <Message>Copying File...</Message>
+      <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
+      <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="sv_SE.aff">
+      <FileType>Document</FileType>
+      <Message>Copying File...</Message>
+      <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
+      <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="sv_SE.dic">
+      <FileType>Document</FileType>
+      <Message>Copying File...</Message>
+      <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
+      <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
+    </CustomBuild>
     <CustomBuild Include="uk_UA.aff">
       <FileType>Document</FileType>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Copying File...</Message>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(OutDir)%(Filename)%(Extension)</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Copying File...</Message>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(OutDir)%(Filename)%(Extension)</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Copying File...</Message>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(OutDir)%(Filename)%(Extension)</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Copying File...</Message>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)%(Filename)%(Extension)</Outputs>
+      <Message>Copying File...</Message>
+      <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
+      <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
     </CustomBuild>
     <CustomBuild Include="uk_UA.dic">
       <FileType>Document</FileType>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Copying File...</Message>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(OutDir)%(Filename)%(Extension)</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Copying File...</Message>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(OutDir)%(Filename)%(Extension)</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Copying File...</Message>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(OutDir)%(Filename)%(Extension)</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Copying File...</Message>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)%(Filename)%(Extension)</Outputs>
+      <Message>Copying File...</Message>
+      <Command>copy /y "%(FullPath)" "$(OutDir)%(Filename)%(Extension)"</Command>
+      <Outputs>$(OutDir)%(Filename)%(Extension)</Outputs>
     </CustomBuild>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

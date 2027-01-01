@@ -2,26 +2,26 @@ English:
 ========
 
 This dictionary for spell-checking Polish texts is licensed under
-GPL, LGPL, MPL (Mozilla Public License) and Creative Commons
-ShareAlike licenses (see http://creativecommons.org/licenses/sa/1.0).
+GPL 2, LGPL 2.1, MPL (Mozilla Public License) 1.1, Apache 2.0 and
+Creative Commons Attribution 4.0 International
 
-This version of the dictionary was generated on 2013-06-30
-The most up-to-date version can be found at:
-http://www.sjp.pl/slownik/en/
+This version of the dictionary was generated on 2026-12-04
 
-Dictionary maintainer: Marek Futrega (futrega@gmail.com)
+https://sjp.pl/sl/en/
+
+Contact: sjpslownik@gmail.com
 
 
 Polski:
 =======
 
-Niniejszy slownik do sprawdzania pisowni jest udostepniany na licencjach
-GPL, LGPL, MPL (Mozilla Public License) i Creative Commons ShareAlike
-(zobacz http://creativecommons.org/licenses/sa/1.0).
+Slownik do sprawdzania pisowni jest udostepniany na licencjach
+GPL 2, LGPL 2.1, MPL (Mozilla Public License) 1.1, Apache 2.0 i
+Creative Commons Attribution 4.0 International
 
-Data utworzenia tej wersji slownika: 2013-06-30
-Najnowsza wersje mozna pobrac ze strony:
-http://www.sjp.pl/
+Data utworzenia tej wersji: 2026-12-04
 
-Opiekun slownika: Marek Futrega (futrega@gmail.com)
+https://sjp.pl
+
+Contact: sjpslownik@gmail.com
 

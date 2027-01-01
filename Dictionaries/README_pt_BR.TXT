@@ -1,156 +1,251 @@
-Autor/Author: Raimundo Moura <raimundomoura@openoffice.org>
+Autor/Author: Raimundo Moura <raimundo.smoura@gmail.com>
 
-pt-BR: Este dicion·rio est· em desenvolvimento por Raimundo Moura e sua equipe. Ele est· licenciado sob os termos da LicenÁa P˙blica Geral Menor vers„o 2.1 (LGPLv2.1), como publicado pela Free Software Foundation. Os crÈditos est„o disponÌveis em http://www.broffice.org/creditos e vocÍ pode encontrar novas versıes em http://www.broffice.org/verortografico.
+pt-BR: Este dicion√°rio est√° em desenvolvimento por Raimundo Moura e sua equipe.
+Ele est√° licenciado sob os termos da Licen√ßa P√∫blica Geral Menor vers√£o 3 (LGPLv3),
+como publicado pela Free Software Foundation e pela Mozilla Public License como
+publicado pela Mozilla Foundation . Os cr√©ditos est√£o dispon√≠veis em
+http://pt-br.libreoffice.org/projetos/projeto-vero-verificador-ortografico/
+e voc√™ pode encontrar novas vers√µes em
 
-en-US: This dictionary is under development by Raimundo Moura and his team. It is licensed under the terms of the GNU Lesser General Public License version 2.1 (LGPLv2.1), as published by the Free Software Foundation. The credits are available at http://www.broffice.org/creditos and you can find new releases at http://www.broffice.org/verortografico.
+en-US: This dictionary is under development by Raimundo Moura and his team. It is
+licensed under the terms of the GNU Lesser General Public License version 3 (LGPLv3),
+as published by the Free Software Foundation and the Mozilla Public License as publishen
+by the Mozilla Foundation. Credits are available at
+http://pt-br.libreoffice.org/projetos/projeto-vero-verificador-ortografico/
+and you can find new releases at
 
-
-Copyright (C) 2006 - 2010 por/by Raimundo Santos Moura <raimundomoura@openoffice.org>
+Copyright (C) 2006 - 2013 por/by Raimundo Santos Moura <raimundo.smoura@gmail.com>
 
 =============
-APRESENTA«√O
+APRESENTA√á√ÉO
 =============
 
-O Projeto Verificador Ortogr·fico do BrOffice.org È um projeto
+O Projeto Verificador Ortogr√°fico do LibreOffice √© um projeto
 colaborativo desenvolvido pela comunidade Brasileira.
-A relaÁ„o completa dos colaboradores deste projeto est· em:
-http://www.broffice.org.br/creditos
+A rela√ß√£o completa dos colaboradores deste projeto est√° em:
+http://pt-br.libreoffice.org/projetos/projeto-vero-verificador-ortografico/
 
 ***********************************************************************
-* Este È um dicion·rio para correÁ„o ortogr·fica da lÌngua Portuguesa *
-* para o Myspell.                                                     *
-* Este programa È livre e pode ser redistribuÌdo e/ou modificado nos  *
-* termos da GNU Lesser General Public License (LGPL) vers„o 2.1.      *
+* Este √© um dicion√°rio para corre√ß√£o ortogr√°fica da l√≠ngua Portuguesa *
+* para o Hunspell.                                                    *
+* Este programa √© livre e pode ser redistribu√≠do e/ou modificado nos  *
+* termos da GNU Lesser General Public License (LGPL) vers√£o 3 e a     *
+* Mozilla Public License, como publicado pela Mozilla Foundation.     *
 *                                                                     *
 ***********************************************************************
 
 ======================
-SOBRE ESTA ATUALIZA«√O
+SOBRE ESTA ATUALIZA√á√ÉO
 ======================
-
-. Inclus„o de "neuropediatra","neuropediatria","dermatofitose","estomatogn·tico','neuropsicomotor',
-  'somatÛforme','traumato','supralegal','farmacoepidemiologia','farmacoeconomia','farmacovigil‚ncia',
-  'farmacoeconÙmico','gonometria','disfluÍncia','testamentos','metacompetÍncia','dermatofitose'.
-  ColaboraÁ„o de Leandro Senni Tsujiguchi;
-. Inclus„o de "adjuntoria", colaboraÁ„o de Tiago Hillebrandt;
-. Inclus„o de "ProJovem", "prÈ-admissional" e "prÈ-executividade", colaboraÁ„o de Leandro Senni Tsujiguchi;
-. Inclus„o de: angiorresson‚ncia, antiendomÌsio, antigliadina, hemitÛrax, intravÌtreo, intravÌtrea,
-  nodulaÁ„o, nodulaÁıes, oxigenioterapia, radioiodoterapia, Rosilene, semiobstruÌdo(a), seroma.
-  ColaboraÁ„o de Eduardo Ribeiro Mundim;
-. Exclus„o de ìondÛî e ìexplendorî. ColaboraÁ„o de Eduardo Ribeiro Mundim;
-. Inclus„o de "reescritura", colaboraÁ„o de Tiago Hillebrandt;
-. Inclus„o de: semiperfeito, Èons, hobby, Salma, vidinha e cantiguinha. ColaboraÁ„o de
-  Jo„o Oct·vio Anderson Trindade Boaventura
-. Inclus„o de: relevantÌssimo, intrassistÍmico, org·smico, charlat„os, latÌssimo, silogismos
-  e jurisdicizaÁ„o. ColaboraÁ„o de  Pablo Feitosa.
-. CorreÁ„o das unidades KV para kV e KW para kW. ColaboraÁ„o Seff - Celesc;
-. Inclus„o de: besifloxacino, Ca, Calfactanto, carboximaltose, certolizumabe, degarelix, di-hidratado,
-  dibutila, diotirosina, fanolesomabe, Fe, gadoxetato, iodipamida, iodofenazona, iodofÌltico, iodopiracete,
-  iomazenil, iotirosina, medronato, nitridocade, oxidronato, oxiquinolina, pazopanibe, pentreotida,
-  Racevalina, Romiplostima, Sm, tacatuzumabe, Tc, tetraxetana, tiatida, Ticagrelor, Tl, Vorinos, Zn.
-  ColaboraÁ„o Leonardo Fontenelle;
-. Inclus„o de 'sobrevindos'. ColaboraÁ„o Jo„o Eduardo Strottmann.
-. Inclus„o de 'sincretismo'. ColaboraÁ„o Luyse Moraes Moura.
-. Inclus„o de 'testamentos','inexo','inexos', 'inexa' e 'inexa'.ColaboraÁ„o Jo„o Eduardo Strottmann.
-. Inclus„o de: acetoacÈtico, alÌlicas, benzÌlicas, amidaÁ„o, arilaÁ„o, benzoilaÁ„o, butilaÁ„o, 
-  deidrociclizaÁ„o, desidroalogenaÁ„o, desidro-halogenaÁ„o, epoxidaÁ„o, fosfatizaÁ„o, hidrossililaÁ„o,
-  sililaÁ„o, sulfoclorinaÁ„o, sulfoxidaÁ„o, tiocarbonilaÁ„o e clorossulfonaÁ„o. ColaboraÁ„o de Luis 
-  Alcides Brandini De Boni;
-. Inclus„o de: prestacional, ecletismo, prÈ-compromisso, sub-reptÌcia, assistivo(a), inacabamento,
-  reprodutivista(s), reprodutivismo. ColaboraÁ„o de Francysco Pablo Feitosa GonÁalves;
-. Inclus„o de 'retroestipulado' e 'retroassinado', colaboraÁ„o de Jo„o Oct·vio Anderson Trindade Boaventura;
-. Inclus„o de: antixenÛfobo, ciberserviÁo, skinhead, ciberdisfarce e Adolf, colaboraÁ„o de Luyse Moraes Moura;
-. Inclus„o de 'microemulsıes',microemuls„o. ColaboraÁ„o de Luis Alcides Brandini De Boni;
-. Inclus„o de 'fragmentariedade'. ColaboraÁ„o de Pablo Feitosa
-. Inclus„o de: Lattes, Giuseppe, Florestan, Ab'S·ber, Nacib, Aziz, Oppenheimer, Manhattan, Niltomar,
-  Marili, Lorenz, Edward, JoÈlson, Jandir, Jamir, Ilena, Ildo, Graciela, Glenda, Fredolino, Feynmann,
-  Ferrabraz, Corsan, Cohab, Matheus, Jayme, Mathilde,  Bernoulli e Pitot. ColaboraÁ„o Jo„o Eduardo Strottmann;
-. ReforÁo na aplicaÁ„o das regras de prefixos auto, sub, re, super, hiper, anti, ante, sobre, contra etc;
-. reinclus„o do hÌfen para os casos em que a palavra 'n„o' funcione como prefixo.
-DivSilab
-. CorreÁ„o da quebra de sÌlabas das palavras com 'br', como: 'vibraÁ„o' ERRADO(vib-ra-Á„o)
-  ColaboraÁ„o Leandro Dutra;
-. CorreÁ„o da quebra de sÌlabas das palavras com 'psic', como: 'neuropsicologia' ERRADO(neu-rop-si-co-lo-gia)
-  ColaboraÁ„o Raimundo;
-. CorreÁ„o da quebra de sÌlabas das palavras com 'uin', como: 'contribuinte' ERRADO(con-tri-buin-te)
-  ColaboraÁ„o Jo„o Paulo Vinha Bittar;
-
+. Inclus√£o de: autoatualizar, subposi√ß√£o. Colabora√ß√£o de Vera Cavalcante.
+. Inclus√£o de: assuntor, coassun√ß√£o, perfurocortocontundente,
+  perfurocontundente e cortocontundente. Colabora√ß√£o de Jo√£o Eduardo Strottmann.
+. Inclus√£o de: macrogotejamento, vertebromuscular, marca-p√°gina,
+  transm√≠dia, policlonal e papainizada. Colabora√ß√£o de Guilherme Rebecchi. 
+. Inclus√£o de: acontecimental, adiministrativo-pedag√≥gico, antivar√≠ola,
+  apicoamento, archaea, autoanticorpo, autoeliminar, autossubsist√™ncia,
+  balbuciamento, barat√≠ssimo, beija√ßo, bem-inserido, betacateninas,
+  bolsa-perman√™ncia, burocrato-normativo, camarassauru, cientifiza√ß√£o,
+  classificacional, cl√≠nico-cir√∫rgico, Coca-Cola, coimbr√£os, coindexa√ß√£o,
+  comput√≥logo, cultural-religioso, desmoplasia, desmopl√°sico, dessaturado,
+  did√°tico-escolar, diligent√≠ssimo, econ√¥mico-produtivo, edif√≠cio-escola,
+  eletrocatal√≠tico, encalacramento, endoscopicamente, endoscopista, enlama√ßado,
+  entelodonte, entoacional, Escola-Modelo, espetaculariza√ß√£o, esquadrinhamento,
+  √âtnico-Racial, etno-hist√≥rico, etnoconstrucionismo, etnoeducacional, exogeneidade,
+  extrainstitucional, extraturno, favel√£o, filos√≥fico-existencial, flutuacional,
+  geoposicionamento, Governador-Geral, grafoc√™ntrico, greco-√°rabe, hadrossauro,
+  hamartomatoso, hiperprolifera√ß√£o, HLA, HRTV, inapercebidamente, interempresarial,
+  interfr√°sica, interobservador, intraescolar, intramucoso, intraorganizacional,
+  linfovascular, lingu√≠stico-comunicativo, l√≥gico-abstrato, l√≥gico-anal√≠tico,
+  macro-organiza√ß√£o, macroagricultura, macrossetor, macrotend√™ncia,
+  m√©dico-assistencial, m√©dico-dent√°rias, megapot√™ncia, metafun√ß√£o, metafun√ß√£o,
+  micro-organiza√ß√£o, micro-RNAs, microabertura, microagricultura, microgest√£o,
+  microideologia, microrregula√ß√£o, microssetor, microtend√™ncia, mimiv√≠rus,
+  miniacademia, miniarroz, minicolegiado, minigr√£o, minip√¥ster, miRNA, mucinoso,
+  mucosectomia, multientidade, mutaburrassauro, nanocarbono, nanografeno,
+  nanografeno, n√£o-polipoide, neurorregenera√ß√£o, Palavras-Chave, pandorav√≠rus,
+  pinhole, planaridade, planaridade, pol√≠tico-eleitoreira, pr√©-elaborado,
+  Pr√©-Textual, precar√≠ssimo, pseudoempres√°rio, pseudoestratificado,
+  pseudoinvas√£o, pseudoinvasivo, pseudoparticipativo, p√∫blico-comunit√°rio,
+  punct√≥rio, redescontos, semantificar, semiatacadista, semipediculado,
+  semiqualifica√ß√£o, sino-brasileira, sobrecusto, sociorracial, s√≥dio-enxofre,
+  subcentro, superdota√ß√£o, supersistema, tecnoburocrata, te√≥rico-cient√≠fico,
+  te√≥rico-descritivo, tipado, toxicofilia, transfobia, transfr√°sica,
+  t√∫bulo-viloso, valor-trabalho, valores-trabalhos, webjornalismo.
+. Inclus√£o de: outorgativa, derrelinquir, delitual, ininscritibilidade,
+  aformalidade e exigir-se-lhe-ia. Colabora√ß√£o de Jo√£o Eduardo Strottmann.
+. Inclus√£o de: incid√≠vel, Ludwig Wittgenstein e liquidativo. Colabora√ß√£o
+  de Jo√£o Eduardo Strottmann.
+. Inclus√£o de: reestender, desjuridiciza, desjuridicizante, pr√©-juridicizante,
+  suspensibilidade, interrompibilidade, irratific√°vel, pr√©-excluiria, cogentemente
+  jurislativo, Goldschimidt e prius. Colabora√ß√£o de Jo√£o Eduardo Strottmann.
+. Inclus√£o de: extrapetita, ultrapetita e infrapetita. Colabora√ß√£o de Jo√£o
+  Eduardo Strottmann.
+. Inclus√£o de: restricionista. Colabora√ß√£o de Luyse Moraes Moura.
+. Inclus√£o de: Adolphus, a√≠-ibiret√™, a√≠-igap√≥, a√≠-mirim, a√≠-pixuna,
+  a√≠s-ibiret√™s, a√≠s-igap√≥s, a√≠s-mirins, a√≠s-pixunas, ajudanta, √¢mago-furado,
+  √¢magos-furados, amalgamamento, amamentamento, amaralista, amargamento,
+  amatronamento, amatutamento, √¢mbar-branco, √¢mbares-brancos, √¢mbares-grises,
+  √¢mbares-mexueiras, √¢mbares-pardos, √¢mbares-pretos, √¢mbares-vegetais,
+  √¢mbares-virgens, √¢mbar-gris, √¢mbar-mexueira, √¢mbar-pardo, √¢mbar-preto,
+  √¢mbar-vegetal, √¢mbar-virgem, atto, Bobbio, centi, Cha√Øm, deci, Dworkin,
+  exa, femto, Ford, Hart, Herbert, Immanuel, Lacordaire, Marinoni, mili,
+  Mitidiero, oxaluf√£, Perelman, Planck, Ronald, tera, yocto, yotta,
+  zepto, zetta. Colabora√ß√£o de Jo√£o Eduardo Strottmann.
+. Inclus√£o de: saltimbanca e TJDF. Colabora√ß√£o de Jo√£o Mac-Cormick. 
+. Exclus√£o de: sotopor. Colabora√ß√£o de Jo√£o Mac-Cormick. 
+. Inclus√£o de: aformal, atecnicamente, Chiovenda, continuabilidade,
+  desparcializa√ß√£o, desparcializado, dessecencializar, egressibilidade,
+  elipticamente, essencializar, estoicizar, estrit√≠ssimo, explicitude,
+  extracom√©rcio, indeslocabilidade, inexcetuado, inindividuado, irrevogado,
+  irrompente, justinianeia, justianeu, personificativo, pertinencial,
+  pertinencializa√ß√£o, pertinencialmente, Pomp√¥nio, pr√©-excludente,
+  e superfluamente. Colabora√ß√£o de Jo√£o Eduardo Strottmann.
+. Inclus√£o de 'coart√≠fice'. Colabora√ß√£o e-villela.
+. Inclus√£o de: antiqueda, antropos√≥fico, cavaquinista, hipocontratilidade,
+  hipocontr√°til, hipocortisolismo, hipor√©tico, posol√≥gico, pr√©-festa,
+  pr√©-gravidez, pr√©-lanche e v√≠deo-histeroscopia. Colabora√ß√£o de
+  Eduardo Mundim.
+. Inclus√£o de: Andreas, anteprojetador, anteprojetar, anticretizado,
+  Antistio, Cincia, evitamento, ficticiamente, Golschmidt, h√°-o, h√°-se,
+  iliteral, incontagia√ß√£o, iniscritibilidade, milieu, Labeo, Lex,
+  Lex Cincia, ordinariedade, pertinencialidade, pr√©-admiss√£o,
+  pr√©-elimina√ß√£o, Pr√≥culo, revelat√≥rio, sobredireito, supraestatal e 
+  vonThur. Colabora√ß√£o de Jo√£o Eduardo Strottmann.
+. Inclus√£o de: aardvark, aileron, baby-doll, Beagle, bitter, charleston,
+  Colt, copyright, copyleft, curry, Dachshund, Dewar, ecstasy,
+  factoring, Farad, Faraday, Farads, fortran, gap, garamond, hovercraft,
+  Laika, laissez-faire, laissez-passer, linguincinha, overbooking, panzer,
+  pit-bull, pizzaiolo, portland, Reich, riesling, sashimi, sauvignon,
+  shiatsu, shoyu, Sputinik, stout, sushi, t√™te-√†-t√™te, time-sharing,
+  tomahawk, Vernier e waffle. Colabora√ß√£o de Jo√£o Eduardo Strottmann. 
+. Inclus√£o de: aL, anterocaudal, antimicrossoma, antinucleico,
+  antin√∫cleo, ap√≥crina, attolitro, cefalo-occipital, cefaloanterior,
+  cefalocaudal, cefalolateral, cefalomedial, cefaloumbilical,
+  cL, daL, depletar, dL, √©crina, exalitro, femtolitro, fL, gigalitro,
+  GL, hiperdenso, hipodenso, hL, kL, laudar, loxoc√©lico, macroalbumin√∫ria,
+  megalitro, mer√≥crina, mL, musculotend√≠nea, nL, pericaudal, perimedial,
+  perioccipital, periumbilical, petalitro, pL, pulsoterapia, recapta√ß√£o,
+  tendinomuscular, teralitro, uropatia, YL, yL, yoctolitro, yottalitro,
+  zeptolitro, zettalitro, ZL, zL e ¬µL. Colabora√ß√£o de Rogerio Luz Coelho.
+. Inclus√£o de: autotutelar, averbalidade, correspectividade, delitualmente,
+  derrelinquente, desnegocia√ß√£o, desobjetivar, emancipativo, estatalizar,
+  estataliza√ß√£o, expectativo, inespecifica√ß√£o, inexcessivo, interim√≠stico,
+  interpersonalidade, intraestatal, invalidamente, Goldschmidt, jurislador,
+  Licurgo, paraestataliza√ß√£o, participacional, pr√©-personifica√ß√£o,
+  privaticidade, pululamento, ratificativo, recepticiedade, reduzinte,
+  semicheio, Siegfried, transubjetivo, unitemporal, tem-se-lhe,
+  tendo-se-lhe, tivemo-lo e negar-lho. Colabora√ß√£o de Jo√£o Eduardo
+  Strottmann. 
+. Inclus√£o de: antetermina√ß√£o, codecis√£o, cominat√≥rio, extranegocial,
+  indestituibilidade, ingressandos, institutivo, intrastatal,
+  Lessa, membridade e presentativa. Colabora√ß√£o de Jo√£o Eduardo
+  Strottmann. 
+. Inclus√£o de: nomofobia e nomof√≥bico.
+. Inclus√£o de: subt√≥pico, apenamento, eletrof√≠sica, ¬µm, torda-an√£,
+  tordas-an√£s, microfona√ß√£o, microcrust√°ceo, microangstrom, microelectr√≥dio,
+  microel√©ctrodo, microelectr√¥metro, microelectr√¥nico, microgranulita,
+  microinch, micropegmatite, hemon√∫cleo, bairro-sede e bairros-sede.
+  Colabora√ß√£o de Guilherme Rebecchi.
+. Inclus√£o de: cervicotor√°cico, glico-hemoglobina e Saramenha.
+  Colabora√ß√£o de Eduardo Mundim.
+. Corre√ß√£o de cervicodorscostal para cervicodorsocostal.
+  Colabora√ß√£o de Eduardo Mundim.
+. Inclus√£o de: caducificante, quejanda, despatrimonializar, G√∂del,
+  imobiliaridade, mobiliaridade, voluptuariedade, Labe√£o,
+  parapertinencialidade, insuperponibilidade, absolutilidade,
+  interadapta√ß√£o, intromissivo, reclamativa, pr√©-savigniano, pr√©-elidida,
+  Desd√™mona, Thoreau, Citrapetita, infrapetita, LINDB, omnes, M√©vio
+  e adulteramento. Colabora√ß√£o de Jo√£o Eduardo Strottmann.
+. Inclus√£o de: mandibulado, biorrefino, Anglo-Americano, Ricard√£o e
+  bandeide.
+. Inclus√£o de: abacinamento, abalaiamento, abaldeamento, abandalhamento,
+  abarbetamento, abarticulamento, abasbacamento, abjuramento,
+  acamponesamento, acamur√ßamento, acanceramento, aceiramento,
+  aceramento, aclimamento, acobreamento, a√ßoramento, acordamento,
+  acutizamento, adaptamento, adernamento, adimento, adomingamento,
+  adoramento, adquirimento, adubamento, adunamento, afervoramento,
+  afixamento, afuliginamento, afumamento, afundimento, agabamento,
+  agomamento, aguiamento, amaduramento, amoldamento, amolgamento,
+  amontanhamento, amostramento e amuamento. Colabora√ß√£o de Jo√£o
+  Eduardo Strottmann. 
+. Inclus√£o de: abarit√£os, abelha-irapu√°, abelha-irapu√£, abelha-rainha,
+  ab√≥boras-caba√ßa, ab√≥boras-caba√ßas, ab√≥boras-carneiras, ab√≥boras-chila,
+  ab√≥boras-chilas, ab√≥boras-d‚Äô√°gua, ab√≥boras-de-coroa, ab√≥boras-do-mato,
+  ab√≥boras-gila, ab√≥boras-gilas, ab√≥boras-meninas, ab√≥boras-porqueiras,
+  abr√≥tea-de-tr√™s-barbas, √¢mios-maiores e √¢mios-vulgares. Colabora√ß√£o de
+  Jo√£o Eduardo Strottmann. 
+  
 =======================================================
-COMO INSTALAR O VERIFICADOR BRASILEIRO NO BROFFICE.ORG
+GRAMATICAL
+=======================================================
+ Colaboradores do Gramatical nesta vers√£o:
+ Jo√£o Mac-Cormick, Olivier Halot, Jo√£o Eduardo Strottmann, Guilherme Rebecchi,
+ Eduardo Mundim, Luyse M. Moura, Marcos Souza, e-villela e Alexandre Vicenzi.    
+=======================================================
+COMO INSTALAR O VERIFICADOR BRASILEIRO NO LIBREOFFICE
 =======================================================
 
-Copie os arquivos pt_BR.dic e pt_BR.aff para o diretÛrio <BrOffice.org>
-/share/dict/ooo, onde <BrOffice.org> È o diretÛrio em que o programa 
-foi instalado.
+O VERO vem dentro do pacote de instala√ß√£o do Portugu√™s do Brasil do
+LibreOffice, como uma extens√£o de instala√ß√£o. Ele √© automaticamente instalado.
 
-No Windows, normalmente, o caminho È este: 
-C:\Arquivos de programas\BrOffice.org 2.0\share\dict\ooo, e no  Linux
-/opt/BrOffice.org/share/dict/ooo/.
-
-No mesmo diretÛrio, localize o arquivo dictionary.lst. Abra-o com um
-editor de textos e acrescente a seguinte linha ao final(se n„o
-existir):
-
-DICT pt BR pt_BR
-
-… necess·rio reiniciar o BrOffice, inclusive o inÌcio r·pido da vers„o
-para Windows que fica na barra de tarefas, para que o corretor
-funcione.
+Caso ele n√£o tenha sido instalado na vers√£o de seu LibreOffice (por exemplo, se sua
+vers√£o √© de outro idioma) voc√™ pode instal√°-lo como uma extens√£o do LibreOffice. 
+Baixe-o de http://extensions.libreoffice.org
 
 ===================
-D⁄VIDAS FREQUENTES
+D√öVIDAS FREQUENTES
 ===================
 
-Os arquivos foram copiados mas o Verificador n„o est· funcionando.
-O Verificador Ortogr·fico n„o deve estar configurado corretamente,
-isto pode estar ocorrendo por um dos seguintes motivos:
+Os arquivos foram copiados mas o Verificador n√£o est√° funcionando.
+O Verificador Ortogr√°fico n√£o deve estar configurado corretamente,
+isto pode ocorrer por um dos seguintes motivos:
 
-1- O dicion·rio provavelmente n„o est· instalado.
+1- O dicion√°rio provavelmente n√£o est√° instalado.
 
-Para se certificar de que est· utilizando o idioma correto confira como
-est„o as informaÁıes em: Ferramentas >> OpÁıes >>   ConfiguraÁıes de
-Idioma >> Idiomas. O item Ocidental deve apresentar o dicion·rio
+Para se certificar de que est√° utilizando o idioma correto confira como
+est√£o as informa√ß√µes em: Ferramentas >> Op√ß√µes >>   Configura√ß√µes de
+Idioma >> Idiomas. O item Ocidental deve apresentar o dicion√°rio
 selecionado (deve aparecer um logo "Abc" do lado do idioma).
 
-Se n„o estiver PortuguÍs (Brasil) mude para esse idioma. ApÛs
+Se n√£o estiver Portugu√™s (Brasil) mude para esse idioma. Ap√≥s
 configurado clique em 'OK'.
-Feche o BrOffice, inclusive o Iniciador R·pido,  e em seguida reabra-o;
+Feche o LibreOffice, inclusive o Iniciador R√°pido,  e em seguida reabra-o;
 
 
-2 - O verificador n„o est· configurado para verificar texto ao digitar.
-Neste caso confira como est„o as informaÁıes em: 
+2 - O verificador n√£o est√° configurado para verificar texto ao digitar.
+Neste caso confira como est√£o as informa√ß√µes em:
 
-(AtÈ a Vers„o 3.0.X)
-Ferramentas >> OpÁıes>> ConfiguraÁıes de Idiomas >> Recursos de VerificaÁ„o
-Ortogr·fica e, no campo opÁıes deste formul·rio marque a opÁ„o 'Verificar 
+(At√© a Vers√£o 3.0.X)
+Ferramentas >> Op√ß√µes>> Configura√ß√µes de Idiomas >> Recursos de Verifica√ß√£o
+Ortogr√°fica e, no campo op√ß√µes deste formul√°rio marque a op√ß√£o 'Verificar
 texto ao digitar';
 
-(Vers„o 3.1 em diante)
-Ferramentas >> OpÁıes >> ConfiguraÁıes de Idiomas >> Recursos para redaÁ„o e,
-no campo opÁıes deste formul·rio marque a opÁ„o 'Verificar ortografia ao digitar
+(Vers√£o 3.1 em diante)
+Ferramentas >> Op√ß√µes >> Configura√ß√µes de Idiomas >> Recursos para reda√ß√£o e,
+no campo op√ß√µes deste formul√°rio marque a op√ß√£o 'Verificar ortografia ao digitar
 
 
-Novas atualizaÁıes estar„o disponÌveis no site do BrOffice.Org, na
-p·gina do Verificador Ortogr·fico.
-
-http://www.openoffice.org.br/?q=verortografico
+Novas atualiza√ß√µes estar√£o dispon√≠veis no site do LibreOffice, na
+p√°gina do Verificador Ortogr√°fico.
+http://pt-br.libreoffice.org/projetos/projeto-vero-verificador-ortografico/
 
 
 ============
 INTRODUCTION
 ============
 
-The BrOffice.org Orthography Checker is a colaborative project developed
+The LibreOffice Spell Checker is a colaborative project developed
 by the Brazilian community.
 The complete list of participants in this project is at
-http://www.broffice.org.br/creditos
+http://pt-br.libreoffice.org/projetos/projeto-vero-verificador-ortografico/
 
 ***********************************************************************
 * This is a dictionary for orthography correction for the Portuguese  *
-* language for Myspell.                                               *
+* language for Hunspell.                                              *
 * This is a free program and it can be redistributed and/or           *
 * modified under the terms of the GNU Lesser General Public License   *
-* (LGPL) version 2.1.                                                 *
+* (LGPL) version 3 and Mozilla Public License.                        *
 *                                                                     *
 ***********************************************************************
 
@@ -159,25 +254,14 @@ ABOUT THIS UPDATE
 =================
 
 ==============================================================
-HOW TO INSTALL THE BRAZILIAN ORTOGRAPH CHECKER IN BROFFICE.ORG
+HOW TO INSTALL THE BRAZILIAN SPELL CHECKER IN LIBREOFFICE
 ==============================================================
 
-Copy the files pt_BR.dic and pt_BR.aff to the directory <BrOffice.org>
-/share/dict/ooo, where <BrOffice.org> is the directory where the software
-has been installed.
+The spell checker is included in the pt-BR packages of LibreOffice and
+should install automatically.
 
-In Windows, usually, the path is
-C:\Arquivos de programas\BrOffice.org 2.0\share\dict\ooo, and in GNU/Linux
-/opt/BrOffice.org/share/dict/ooo/.
-
-In the same directory, locate the file dictionary.lst. Open it with a
-text editor e add the following line to the end of the file (if it is
-not already there):
-
-DICT pt BR pt_BR
-
-It is necessary to restart BrOffice, including the fast start for the Windows version
-that resides on the task bar, in order to have the orthography checker to work.
+If this is not the case you can install VERO as an extension. Please
+downlad it from http://extensions.libreoffice.org
 
 
 ==========================
@@ -190,21 +274,21 @@ configured correctly, this may be due to one of the following reasons:
 1- The dictionary is probably not installed.
 
 To make sure that you are using the right language, check the information at
-Ferramentas >> OpÁıes >>  ConfiguraÁıes de Idioma >> Idiomas.
+Ferramentas >> Op√ß√µes >>  Configura√ß√µes de Idioma >> Idiomas.
 The item "Ocidental" must present the selected dictionary (a logo "Abc" should
 appear beside the language).
-If the language selected is not "PortuguÍs (Brasil)" change to this language.
+If the language selected is not "Portugu√™s (Brasil)" change to this language.
 After the configuration is correct, click on 'OK'.
 Close BrOffice and the fast start, and open it afterwards;
 
 2 - The checker is not configured to verify the orthography on typing. For this
 
 problem, check the information at
-"Ferramentas >> OpÁıes >> ConfiguraÁıes de Idiomas >> Recursos de VerificaÁ„o Ortogr·fica"
-and, in the field "OpÁıes" of this form, check the option ''Verificar texto ao digitar';
+"Ferramentas >> Op√ß√µes >> Configura√ß√µes de Idiomas >> Recursos de Verifica√ß√£o Ortogr√°fica"
+and, in the field "Op√ß√µes" of this form, check the option ''Verificar texto ao digitar';
 
-New updates will be available at the BrOffice.Org website, on the page of the
-Orthography Checker.
+New updates will be available at the LibreOffice website, on the page of the
+Spell Checker.
 
-http://www.broffice.org/verortografico
+http://pt-br.libreoffice.org/projetos/projeto-vero-verificador-ortografico/
 

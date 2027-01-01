@@ -4,9 +4,6 @@
     <CustomBuild Include="de_DE.aff">
       <Filter>Dictionaries</Filter>
     </CustomBuild>
-    <CustomBuild Include="ru_RU.dic">
-      <Filter>Dictionaries</Filter>
-    </CustomBuild>
     <CustomBuild Include="de_DE.dic">
       <Filter>Dictionaries</Filter>
     </CustomBuild>
@@ -85,10 +82,25 @@
     <CustomBuild Include="ru_RU.aff">
       <Filter>Dictionaries</Filter>
     </CustomBuild>
-    <CustomBuild Include="uk_UA.dic">
+    <CustomBuild Include="ru_RU.dic">
+      <Filter>Dictionaries</Filter>
+    </CustomBuild>
+    <CustomBuild Include="sv_FI.aff">
+      <Filter>Dictionaries</Filter>
+    </CustomBuild>
+    <CustomBuild Include="sv_FI.dic">
+      <Filter>Dictionaries</Filter>
+    </CustomBuild>
+    <CustomBuild Include="sv_SE.aff">
+      <Filter>Dictionaries</Filter>
+    </CustomBuild>
+    <CustomBuild Include="sv_SE.dic">
       <Filter>Dictionaries</Filter>
     </CustomBuild>
     <CustomBuild Include="uk_UA.aff">
+      <Filter>Dictionaries</Filter>
+    </CustomBuild>
+    <CustomBuild Include="uk_UA.dic">
       <Filter>Dictionaries</Filter>
     </CustomBuild>
   </ItemGroup>
