@@ -266,6 +266,7 @@ Name: Dictionaries\Nederlands; Description: Nederlands; Types: custom
 Name: Dictionaries\Polski; Description: Polski; Types: custom
 Name: Dictionaries\Portugues; Description: Português (PT & BR); Types: custom
 Name: Dictionaries\Russkij; Description: Русский; Types: custom
+Name: Dictionaries\Svenska; Description: Svenska (SV & FI); Types: custom
 Name: Dictionaries\Ukrainska; Description: Українська; Types: custom
 
 [Tasks]
@@ -327,6 +328,7 @@ DestDir: {app}\Dictionaries; Source: {#BIN_DIR}\Dictionaries\nl*; Flags: compare
 DestDir: {app}\Dictionaries; Source: {#BIN_DIR}\Dictionaries\pl*; Flags: comparetimestamp promptifolder; Components: Dictionaries\Polski
 DestDir: {app}\Dictionaries; Source: {#BIN_DIR}\Dictionaries\pt*; Flags: comparetimestamp promptifolder; Components: Dictionaries\Portugues
 DestDir: {app}\Dictionaries; Source: {#BIN_DIR}\Dictionaries\ru*; Flags: comparetimestamp promptifolder; Components: Dictionaries\Russkij
+DestDir: {app}\Dictionaries; Source: {#BIN_DIR}\Dictionaries\sv*; Flags: comparetimestamp promptifolder; Components: Dictionaries\Svenska
 DestDir: {app}\Dictionaries; Source: {#BIN_DIR}\Dictionaries\uk*; Flags: comparetimestamp promptifolder; Components: Dictionaries\Ukrainska
 
 
