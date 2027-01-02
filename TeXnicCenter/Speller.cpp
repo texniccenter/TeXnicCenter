@@ -6,7 +6,6 @@
 #include <algorithm>
 #include <functional>
 #include <iterator>
-#include <cstdlib>
 #include <memory>
 
 #include "EncodingConverter.h"
@@ -172,38 +171,32 @@ int Speller::SuggestUTF8( const char* word, CStringArray& a )
 {
 	a.RemoveAll();
 
-	char** l;
-	int count;
-	
+	std::vector<std::string> suggestions;
+
 	if (!utf8_) {
 		std::vector<char> buffer;
 		DoConvertFromUTF8(word,buffer);
 		
-		count = spell_->suggest(&l,&buffer[0]);
+		suggestions = spell_->suggest(std::string(&buffer[0]));
 	}
 	else
-		count = spell_->suggest(&l,word);
+		suggestions = spell_->suggest(std::string(word));
 
 	std::vector<wchar_t> buffer;
 
-	if (count > 0)
+	for (std::size_t i = 0; i < suggestions.size(); ++i)
 	{
-		for (int i = 0; i < count; ++i)
-		{
-			if (utf8_)
-				UTF8toUTF16(l[i],std::strlen(l[i]),buffer);
-			else
-				ToUTF16(to_code_.c_str(),l[i],std::strlen(l[i]),buffer);
+		const std::string& s = suggestions[i];
 
-			if (!buffer.empty())
-				a.Add(CStringW(&buffer[0],static_cast<int>(buffer.size())));
+		if (utf8_)
+			UTF8toUTF16(s.c_str(),s.size(),buffer);
+		else
+			ToUTF16(to_code_.c_str(),s.c_str(),s.size(),buffer);
 
-			std::free(l[i]);
+		if (!buffer.empty())
+			a.Add(CStringW(&buffer[0],static_cast<int>(buffer.size())));
 
-			buffer.clear();
-		}
-
-		std::free(l);
+		buffer.clear();
 	}
 
 	return a.GetSize();
@@ -252,10 +245,10 @@ bool Speller::SpellUTF8( const char* word )
 
 		buffer.push_back(0); // Terminating null
 
-		result = spell_->spell(&buffer[0]) != 0;
+		result = spell_->spell(std::string(&buffer[0]));
 	}
 	else
-		result = spell_->spell(word) != 0;
+		result = spell_->spell(std::string(word));
 
 	if (!result) {
 #ifdef UNICODE

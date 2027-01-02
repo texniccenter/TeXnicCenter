@@ -1,6 +1,7 @@
 #pragma once
 
 #include <fstream>
+#include <memory>
 #include <string>
 #include <unordered_set>
 
@@ -11,7 +12,7 @@
 
 class Speller
 {
-	std::auto_ptr<Hunspell> spell_;
+	std::unique_ptr<Hunspell> spell_;
 
 	// No copying
 	Speller(const Speller&);

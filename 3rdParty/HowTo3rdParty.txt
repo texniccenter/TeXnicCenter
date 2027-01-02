@@ -61,3 +61,21 @@ Same update procedure as before:
 $ git fetch -p origin
 $ git push --mirror
 
+
+
+How hunspell is built and updated
+===================
+
+The submodule 3rdParty/hunspell contains the unmodified upstream sources.
+Our own project file is 3rdParty/libhunspell.vcxproj. It builds a static library from hunspell/src/hunspell.
+Do not change any files in the submodule.
+
+To update to a new release:
+
+1. Update the mirror as described above.
+2. Check out the release tag in the submodule:
+   $ git -C 3rdParty/hunspell fetch --tags
+   $ git -C 3rdParty/hunspell checkout v1.7.6
+3. Compare the list of source files in hunspell/msvc/libhunspell.vcxproj with our libhunspell.vcxproj. Add new files and remove deleted ones.
+4. Build all configurations and test the spell checker with a UTF-8 dictionary (e.g., French) and an ISO8859 dictionary (e.g., German).
+5. Commit the new submodule revision in the main TXC git.
